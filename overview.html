@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YDSE Overview</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#0a1628;
+  --cream:#f0f8ff;
+  --cream2:#e0f0fb;
+  --sky:#87ceeb;
+  --sky2:#4ba3c7;
+  --sky3:#b8e4f7;
+  --white:#ffffff;
+  --muted:#4a7a99;
+  --accent:#1a6fa0;
+  --light-blue:#d0eaf8;
+}
+
+html,body{height:100%;background:var(--white);font-family:'Space Grotesk',sans-serif;color:var(--ink);}
+
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;
+}
+
+.top-rule{
+  position:fixed;top:0;left:0;right:0;z-index:50;height:3px;
+  background:linear-gradient(90deg,var(--ink) 0%,var(--sky2) 40%,var(--sky) 60%,var(--sky3) 100%);
+}
+
+.page{
+  position:relative;z-index:10;
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:60fr 40fr;
+  padding-top:3px;
+}
+
+/* LEFT PANEL */
+.left-panel{
+  position:relative;
+  background:var(--cream2);
+  display:flex;align-items:center;justify-content:center;
+  padding:60px;
+  overflow:auto;
+}
+
+.left-panel::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,rgba(135,206,235,0.3) 30%,rgba(74,163,199,0.3) 70%,transparent);
+}
+
+.cards-wrap{
+  position:relative;
+  width:700px;
+  height:580px;
+}
+
+.step-card{
+  position:absolute;
+  background:var(--white);
+  border-radius:12px;
+  border:1.5px solid var(--sky3);
+  box-shadow:0 4px 20px rgba(74,163,199,0.12),0 1px 4px rgba(74,163,199,0.08);
+  padding:14px 16px 13px;
+  width:300px;
+  opacity:0;
+  transform:translateY(16px);
+  transition:box-shadow 0.2s,transform 0.18s;
+}
+
+.step-card:hover{
+  box-shadow:0 10px 40px rgba(74,163,199,0.25),0 2px 8px rgba(74,163,199,0.12);
+  transform:translateY(-4px) !important;
+  z-index:30 !important;
+  border-color:var(--sky2);
+}
+
+.step-card:nth-child(1){animation:cardIn 0.45s ease-out 0.35s forwards;}
+.step-card:nth-child(2){animation:cardIn 0.45s ease-out 0.50s forwards;}
+.step-card:nth-child(3){animation:cardIn 0.45s ease-out 0.65s forwards;}
+
+/* Staircase: 3 cards — Reality, Geometric, Algebraic */
+.step-card:nth-child(1){top:15px;   left:70px;   z-index:5;}
+.step-card:nth-child(2){top:185px;  left:200px;  z-index:6;}
+.step-card:nth-child(3){top:355px;  left:330px;  z-index:7;}
+
+.card-label{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:8px;font-weight:600;
+  letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--sky2);margin-bottom:9px;
+}
+
+.card-visual{
+  border-radius:7px;
+  overflow:hidden;
+  background:var(--light-blue);
+  height:160px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+
+.step-card:nth-child(1) .card-visual{
+  background:#111;
+  padding:0;
+}
+.step-card:nth-child(1) .card-visual img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  image-rendering: high-quality;
+}
+.step-card:nth-child(2) .card-visual img{
+  object-fit:cover;
+}
+
+.card-visual img{
+  width:100%;height:100%;
+  object-fit:contain;object-position:center;
+  display:block;padding:0;
+}
+
+.alg-card .card-visual{
+  background:var(--accent);
+  height:160px;
+}
+
+.alg-eq{
+  font-family:'Georgia',serif;
+  font-size:20px;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  white-space:nowrap;
+}
+
+.frac{
+  display:inline-flex;flex-direction:column;
+  align-items:center;vertical-align:middle;
+}
+.frac .num,.frac .den{font-size:11px;line-height:1.15;}
+.frac-bar{width:100%;height:1px;background:#fff;margin:2px 0;}
+
+/* RIGHT PANEL */
+.right-panel{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:90px 52px 48px 56px;
+  background:var(--white);
+  opacity:0;animation:fadeUp 0.6s ease-out 0.2s forwards;
+  position:relative;
+  overflow:hidden;
+}
+
+.right-panel > *{position:relative;z-index:2;}
+
+.right-panel::before{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 110% 80%, rgba(135,206,235,0.35) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 20%, rgba(176,224,230,0.25) 0%, transparent 50%);
+  pointer-events:none;z-index:0;
+}
+
+.right-panel::after{
+  content:'';
+  position:absolute;
+  bottom:-40px;right:-40px;
+  width:320px;height:320px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(135,206,235,0.18) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+.tube-deco{
+  position:absolute;
+  top:0;right:0;bottom:0;
+  width:45%;
+  display:flex;align-items:center;justify-content:center;
+  z-index:1;
+  pointer-events:none;
+}
+
+.tube-svg{
+  width:180px;height:280px;
+  opacity:0.18;
+}
+
+.main-heading{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.4rem,4.5vw,4.2rem);
+  font-weight:900;line-height:0.93;
+  color:var(--ink);
+  margin-bottom:10px;
+  letter-spacing:-0.5px;
+}
+
+.main-heading em{
+  font-style:italic;font-weight:400;
+  color:var(--sky2);
+  display:block;font-size:0.72em;line-height:1.15;
+}
+
+.rule-line{
+  display:flex;align-items:center;gap:12px;
+  margin:22px 0;
+}
+.rule-line::before{content:'';flex:0 0 36px;height:2px;background:var(--ink);}
+.rule-line::after{content:'';flex:0 0 7px;height:7px;background:var(--sky2);border-radius:50%;}
+
+.lead-text{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1.15rem;
+  color:var(--muted);line-height:1.85;
+  max-width:320px;margin-bottom:38px;
+}
+
+.start-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  background:var(--ink);color:var(--white);
+  font-family:'Space Grotesk',sans-serif;font-size:10.5px;font-weight:600;
+  letter-spacing:2.5px;text-transform:uppercase;text-decoration:none;
+  padding:15px 30px;border-radius:2px;
+  width:fit-content;
+  transition:all 0.25s;
+  position:relative;overflow:hidden;
+}
+.start-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--sky2),var(--accent));
+  opacity:0;transition:opacity 0.25s;
+}
+.start-btn:hover::before{opacity:1;}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(74,163,199,0.35);}
+.start-btn span{position:relative;z-index:1;display:flex;align-items:center;gap:12px;}
+.arrow{font-size:15px;transition:transform 0.2s;}
+.start-btn:hover .arrow{transform:translateX(5px);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+@media (max-width:900px){
+  .page{grid-template-columns:1fr;}
+  .left-panel{min-height:650px;}
+  .right-panel{padding:40px 20px;}
+}
+</style>
+</head>
+<body>
+<div class="top-rule"></div>
+<div class="page">
+
+  <!-- LEFT: staircase cards — only 3 -->
+  <div class="left-panel">
+    <div class="cards-wrap">
+
+      <div class="step-card" onclick="window.location='reality_yst.html'" style="cursor:pointer;">
+        <div class="card-label">Reality</div>
+        <div class="card-visual">
+          <img src="realitycard.jpg" alt="Reality">
+        </div>
+      </div>
+
+      <div class="step-card" onclick="window.location='ydse_geometry.html'" style="cursor:pointer;">
+        <div class="card-label">Geometric</div>
+        <div class="card-visual">
+          <img src="geometrycard.jpg" alt="Geometric">
+        </div>
+      </div>
+
+      <div class="step-card alg-card" onclick="window.location='algebraic_maxima.html'" style="cursor:pointer;">
+        <div class="card-label">Algebraic</div>
+        <div class="card-visual">
+          <div style="display:flex;flex-direction:column;gap:8px;width:100%;padding:8px 10px;">
+            <div style="background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:7px 10px;text-align:center;font-family:'Georgia',serif;font-size:13px;color:#fff;">
+              ΔL = d sin θ
+            </div>
+            <div style="background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:7px 10px;text-align:center;font-family:'Georgia',serif;font-size:13px;color:#fff;">
+              d sin θ = mλ
+            </div>
+            <div style="background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:7px 10px;text-align:center;font-family:'Georgia',serif;font-size:13px;color:#fff;">
+              d sin θ = (m + ½)λ
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT: title + text + button — exactly same as original -->
+  <div class="right-panel">
+
+
+
+    <h1 class="main-heading">
+      Young's Double Slit
+      <em>Experiment</em>
+    </h1>
+
+    <div class="rule-line"></div>
+
+    <p class="lead-text">
+      When light passes through two narrow slits — a beautiful interference pattern reveals the wave nature of light.
+    </p>
+
+    <a href="reality_yst.html" class="start-btn"></a>
+      <span>Let's Start <span class="arrow">→</span></span>
+    </a>
+
+  </div>
+
+</div>
+
+<!-- Lightbox -->
+<style>
+.lightbox{display:none;position:fixed;inset:0;z-index:999;background:rgba(10,22,40,0.88);align-items:center;justify-content:center;cursor:zoom-out;}
+.lightbox.open{display:flex;}
+.lightbox img{max-width:90vw;max-height:90vh;object-fit:contain;border-radius:10px;}
+</style>
+<div class="lightbox" id="lightbox"><img id="lightbox-img" src="" alt=""></div>
+
+<script>
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lightbox-img');
+document.querySelectorAll('.card-visual img').forEach(img => {
+  img.style.cursor = 'zoom-in';
+  img.addEventListener('click', () => {
+    lbImg.src = img.src;
+    lb.classList.add('open');
+  });
+});
+lb.addEventListener('click', () => lb.classList.remove('open'));
+</script>
+</body>
+</html>

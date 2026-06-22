@@ -1,0 +1,1770 @@
+
+
+<!DOCTYPE html>
+<html lang="en" style="scroll-padding-top: 125px;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YDSE — Geometric</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap');
+
+    :root {
+    --paper: #ffffff;
+    --ink: #16182b;
+    --muted: #6b6f86;
+    --line: #e6e7ef;
+    --box: #f4f5fa;
+    --accent: #2f56e6;
+    --accent-soft: #eef1fe;
+    --green: #1f9d63;
+    --green-bg: #eaf6ef;
+    --green-line: #bfe6cf;
+    --bright: #2f56e6;
+    --dark: #e0524d;
+    --dark-bg: #fdeeed;
+    --partial: #d98a1f;
+    --partial-bg: #fbf2e2;
+    --bg: #e8edf7;
+    --border: #e5e7eb;
+    --lb: #eff6ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #e8eefa;
+    color: #222;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    overflow-x: hidden;
+  }
+
+  
+  /* ── NEW TOP NAV (card style with image upload + labels inside) ── */
+  nav { display: none !important; }
+
+  .nav-wrapper {
+    width: 100%; position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 4px solid #2563eb;
+    box-shadow: 0 6px 24px rgba(37,99,235,0.13);
+  }
+  .nav-container {
+    max-width: 1200px; margin: 0 auto;
+    padding: 10px 2cm;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .nav-arrow-btn {
+    background: #2563eb; color: #fff; border: none;
+    width: 36px; height: 36px; border-radius: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: all 0.3s ease; flex-shrink: 0;
+    text-decoration: none; box-shadow: 0 2px 8px rgba(37,99,235,0.18);
+  }
+  .nav-arrow-btn:hover { background: #1e40af; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(37,99,235,0.3); }
+  .nav-tabs-list {
+    display: flex; align-items: center; gap: 10px; list-style: none;
+    flex-grow: 1; overflow-x: auto; padding: 0; margin: 0;
+  }
+  .nav-tabs-list::-webkit-scrollbar { display: none; }
+  .nav-tabs-list { -ms-overflow-style: none; scrollbar-width: none; }
+  .nav-tabs-list a { text-decoration: none; color: inherit; flex: 1; min-width: 160px; }
+  .nav-tab-card {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 6px 8px; border-radius: 16px; cursor: pointer;
+    background: transparent; border: 4px solid transparent;
+    transition: all 0.3s ease; text-align: center;
+  }
+  .nav-tab-card:hover { background: #f1f5f9; transform: translateY(-3px); box-shadow: 0 4px 14px rgba(0,0,0,0.07); }
+  .nav-tab-card.active { background: #fff; border-color: #2563eb; box-shadow: 0 8px 22px rgba(37,99,235,0.13); }
+  .nav-tab-card.active .tab-card-label { color: #2563eb; font-weight: 800; }
+  .tab-img-box {
+    width: 100%; height: 90px; background: #e2e8f0; border-radius: 0;
+    margin-bottom: 0; overflow: hidden; display: flex; align-items: center;
+    justify-content: center; position: relative;
+  }
+  .tab-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+  .tab-img-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; width: 100%; height: 100%; color: #94a3b8; font-size: 11px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; letter-spacing: 0.5px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .tab-img-placeholder:hover { background: #d1d9e6; color: #475569; }
+  .tab-img-placeholder svg { width: 28px; height: 28px; opacity: 0.55; }
+  .tab-card-label {
+    position: absolute;
+    bottom: 4px; left: 4px;
+    font-size: 11px; font-weight: 700; color: #fff;
+    background: rgba(37, 99, 235, 0.85);
+    padding: 2px 8px; border-radius: 4px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 2;
+    pointer-events: none;
+    letter-spacing: 0.3px;
+  }
+  .nav-tab-card.active .tab-card-label {
+    background: rgba(37, 99, 235, 0.95);
+    color: #fff;
+  }
+  @media (max-width: 768px) {
+    .nav-container { padding: 10px 4%; }
+    .nav-tabs-list a { min-width: 150px; }
+    .tab-img-box { height: 75px; }
+  }
+
+.progress-strip { height: 3px; background: #e6e7ef; position: fixed; top: 118px; left: 0; right: 0; z-index: 199; }
+.progress-fill { height: 100%; background: #2f56e6; transition: width 0.35s ease; }
+
+.split {
+    display: grid;
+    margin-top: 110px;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    min-height: calc(100vh - 170px);
+  }
+  .pane-left {
+    padding: 2.5rem 3rem 4rem;
+    border-right: 1px solid var(--line);
+  }
+  .pane-right {
+    padding: 2rem 2.5rem 3rem;
+    background: #fcfcfe;
+    position: sticky;
+    top: 115px;
+    align-self: start;
+  }
+  @media (max-width: 860px) {
+    .split { grid-template-columns: 1fr; min-height: 0; }
+    .pane-left, .pane-right { height: auto; border-right: none; }
+    .pane-right { border-top: 1px solid var(--line); position: static; }
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .stage-label {
+    color: #8a1a1a; font-weight: 700; font-size: 1.3rem; margin-bottom: 0.6rem; font-family: 'DM Sans', sans-serif;
+    text-transform: none; letter-spacing: normal;
+  }
+  h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700; font-size: 3rem; color: #1a56c4;
+    line-height: 1.05;
+    margin-bottom: 1.5rem; letter-spacing: -0.01em;
+  }
+  h1 em { font-style: normal; color: #1a56c4; font-weight: 700; }
+  #page-1 h1 em { font-weight: 700; }
+
+  .steps { margin: 0 0 1.8rem; }
+  .step {
+    display: flex; align-items: flex-start; gap: 0.9rem;
+    padding: 0.85rem 0; border-bottom: 1px solid var(--line);
+  }
+  .step:first-child { border-top: 1px solid var(--line); }
+  .badge {
+    flex: none;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 0.1rem;
+  }
+  .step-text { font-family: 'DM Sans', sans-serif; font-size: 1rem; line-height: 1.5; color: #222; }
+
+  .subhead {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700; font-size: 1.35rem; margin: 1.8rem 0 0.5rem;
+    color: #222;
+  }
+  .lead { color: #222; font-family: 'DM Sans', sans-serif; font-size: 1rem; line-height: 1.5; margin-bottom: 0.9rem; }
+
+  .formula {
+    background: var(--box); border: 1px solid var(--line);
+    border-radius: 12px; padding: 1.1rem 1.25rem; margin: 0.9rem 0;
+    font-family: 'Space Mono', monospace; font-size: 1rem;
+    text-align: center; color: var(--ink); letter-spacing: 0.01em;
+  }
+  .formula.green {
+    background: var(--green-bg); border-color: var(--green-line); color: #145c3c;
+  }
+  .formula .tag {
+    display: block; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.5rem;
+  }
+  .formula.green .tag { color: var(--green); }
+
+  .panel-card {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 18px; padding: 1.5rem 1.5rem 1.75rem;
+    box-shadow: 0 8px 30px rgba(20,24,50,0.05);
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .panel-title {
+    font-family: 'Space Mono', monospace; font-size: 0.66rem;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  }
+  .dots { display: flex; gap: 0.4rem; }
+  .pdot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); background: var(--paper); }
+  .pdot.fill { background: var(--accent); }
+
+  .selector { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.4rem; }
+  .sel-btn {
+    font-family: 'Space Mono', monospace; font-size: 0.68rem;
+    padding: 0.4rem 0.85rem; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .sel-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .sel-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #rt-selector .sel-btn { font-size: 0.56rem; padding: 0.28rem 0.6rem; }
+  #ci-selector .sel-btn { font-size: 0.56rem; padding: 0.28rem 0.62rem; }
+
+  .clocks {
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+    flex-wrap: wrap; margin-bottom: 1.3rem;
+  }
+  .clock-cell { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; }
+  .clock-cap { font-family: 'Space Mono', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.06em; }
+  .arrow { font-size: 1.6rem; color: var(--muted); }
+  .deg-pill {
+    font-family: 'Space Mono', monospace; font-size: 0.72rem;
+    padding: 0.25rem 0.85rem; border-radius: 999px; border: 1px solid var(--line);
+  }
+  .deg-pill.b { border-color: var(--bright); color: var(--bright); background: var(--accent-soft); }
+  .deg-pill.d { border-color: var(--dark); color: var(--dark); background: var(--dark-bg); }
+  .deg-pill.p { border-color: var(--partial); color: var(--partial); background: var(--partial-bg); }
+
+  .banner {
+    font-family: 'Space Mono', monospace; font-size: 0.74rem; line-height: 1.5;
+    padding: 0.85rem 1rem; border-radius: 12px; text-align: center;
+  }
+  .banner.b { background: var(--accent-soft); color: #2238a8; border: 1px solid #cdd6fb; }
+  .banner.d { background: var(--dark-bg); color: #9c302b; border: 1px solid #f5cdcb; }
+  .banner.p { background: var(--partial-bg); color: #8a5a10; border: 1px solid #ecd6a8; }
+
+  .caption {
+    margin-top: 1.1rem; background: var(--box); border: 1px solid var(--line);
+    border-radius: 12px; padding: 1rem 1.2rem; font-size: 1rem; line-height: 1.5;
+    color: #222; font-family: 'DM Sans', sans-serif;
+  }
+  .caption b { color: var(--accent); }
+
+  .slide { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+  .slide-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700; font-size: 3rem; color: #1a56c4;
+    text-align: center; margin-bottom: 1.2rem;
+  }
+  .slide-grid { display: grid; grid-template-columns: 290px 1fr; gap: 1.75rem; align-items: start; }
+  @media (max-width: 600px) { .slide-grid { grid-template-columns: 1fr; } }
+  .slide-ph { color: #8a1a1a; font-weight: 700; font-size: 1.3rem; margin-bottom: 0.6rem; font-family: 'DM Sans', sans-serif; }
+  .slide-text p { font-family: 'DM Sans', sans-serif; font-size: 1rem; line-height: 1.5; color: #222; }
+  .slide-text b { color: #222; font-weight: 700; }
+  .frac-legend {
+    margin-top: 1.1rem; font-family: 'DM Sans', sans-serif; font-weight: 700;
+    font-size: 0.95rem; color: #222; line-height: 1.9;
+  }
+  .slide-controls { margin-top: 1.3rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .play-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 700;
+    padding: 0.5rem 1.1rem; border-radius: 8px; cursor: pointer;
+    border: none; background: #1a56c4; color: #fff; transition: all 0.18s;
+  }
+  .play-btn:hover { background: #1546a3; }
+  .play-btn.ghost { background: #fff; color: #1a56c4; border: 1px solid #c9d4ee; }
+  .play-btn.ghost:hover { background: #eef2fb; }
+  .wt-angle { font-family: 'DM Sans', sans-serif; font-weight: 700; color: #d11; margin-left: 0.3rem; }
+  .slide-graphs {
+    display: flex; flex-direction: column;
+    background: #fff; border: 1px solid var(--line); border-radius: 18px;
+    padding: 1.25rem 1.5rem; box-shadow: 0 8px 30px rgba(20,24,50,0.05);
+    max-width: 540px; width: 100%;
+  }
+  .slide-graphs svg { max-height: 150px; }
+  #page-2 .panel-card { max-width: 700px; margin-left: auto; margin-right: auto; }
+  #page-2 .rt-panel svg { max-height: none; }
+  .graph-row { position: relative; }
+  .row-label { color: #1a56c4; font-weight: 700; font-size: 1.15rem; font-family: 'DM Sans', sans-serif; margin-bottom: 0.2rem; }
+  .row-divider { height: 1px; background: #ccc; margin: 0.8rem 0; }
+
+  .ptable { width: 100%; border-collapse: collapse; font-family: 'Space Mono', monospace; font-size: 0.72rem; }
+  .ptable th {
+    text-align: left; padding: 0.6rem 0.7rem; color: var(--accent);
+    border-bottom: 2px solid var(--line); font-weight: 700; letter-spacing: 0.04em;
+  }
+  .ptable td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); }
+  .ptable tr:hover td { background: var(--box); }
+  .pill-b { padding: 0.15rem 0.55rem; border-radius: 8px; background: var(--accent-soft); color: var(--bright); }
+  .pill-d { padding: 0.15rem 0.55rem; border-radius: 8px; background: var(--dark-bg); color: var(--dark); }
+  .pill-p { padding: 0.15rem 0.55rem; border-radius: 8px; background: var(--partial-bg); color: var(--partial); }
+
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 1.2rem; }
+  .rule {
+    border-radius: 12px; padding: 1rem; text-align: center;
+    font-family: 'Space Mono', monospace; font-size: 0.9rem;
+  }
+  .rule.b { background: var(--accent-soft); border: 1px solid #cdd6fb; color: #2238a8; }
+  .rule.d { background: var(--dark-bg); border: 1px solid #f5cdcb; color: #9c302b; }
+  .rule h4 { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .rule small { display: block; margin-top: 0.5rem; color: var(--muted); font-size: 0.62rem; }
+
+  .rt2-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #selector .sel-btn { font-size: 0.6rem; padding: 0.3rem 0.62rem; }
+  .play-btn.rt3-btn { font-size: 0.7rem; padding: 0.32rem 0.7rem; }
+  .rt-panel .play-btn { font-size: 0.7rem; padding: 0.32rem 0.7rem; }
+  .rt3-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .formula-toggle-btn {
+    font-family: 'Space Mono', monospace; font-size: 0.58rem; font-weight: 700;
+    padding: 0.22rem 0.65rem; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+    transition: all 0.18s; margin-bottom: 0.5rem;
+  }
+  .formula-toggle-btn:hover { background: var(--accent); color: #fff; }
+
+  #page-2 .split { grid-template-columns: 1fr; min-height: 0; }
+  #page-2 .pane-right { border-top: none; border-right: none; position: static; max-width: 820px; margin: 0 auto; }
+
+  .formula-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0.5rem 0;
+  }
+  .formula-mini {
+    width: 100%;
+    background: var(--box);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+  }
+  .formula-mini.green {
+    background: var(--green-bg);
+    border-color: var(--green-line);
+    color: #145c3c;
+  }
+  .formula-mini .tag {
+    display: block;
+    font-size: 0.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .sim-slide-bar {
+    margin-top: 1rem;
+    display: flex; align-items: center; gap: 0.7rem;
+    background: #fff; border: 1px solid #e7e9f2; border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(20,24,50,0.05);
+    padding: 0.7rem 1rem;
+  }
+  .sim-slide-bar input[type=range] {
+    flex: 1; vertical-align: middle; accent-color: #1a56c4;
+  }
+  .sim-play-btn {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid #1a56c4; background: #fff; color: #1a56c4;
+    font-size: 0.85rem; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+  }
+  .sim-play-btn:hover { background: #1a56c4; color: #fff; }
+  .sim-angle-lbl {
+    font-family: 'Space Mono', monospace; font-size: 0.72rem;
+    color: #d11; font-weight: 700; min-width: 36px; text-align: right;
+  }
+
+  /* ── Sim2 toggle button (replaces old floating fab) ── */
+  #sim2-toggle-btn {
+    width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+    border: none; background: var(--accent); color: transparent;
+    transition: all 0.18s; padding: 0;
+  }
+  #sim2-toggle-btn:hover { background: #1a3fc4; border-color: #1a3fc4; }
+  #sim2-toggle-btn.alt { background: var(--accent); color: #fff; }
+  #sim2-toggle-btn.alt:hover { background: #1a3fc4; }
+
+  /* ── Sim2 inline panel (lives inside the same panel-card) ── */
+  #sim2-panel { display: none; }
+  #sim2-panel h2 {
+    font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.05rem;
+    color: #1a56c4; margin-bottom: 0.85rem;
+  }
+  #sim2-panel canvas { border-radius: 7px; display: block; max-width: 100%; }
+  #sim2-panel input[type=range] {
+    width: 100%; -webkit-appearance: none; appearance: none;
+    height: 8px; border-radius: 999px; background: #dbe2f0; outline: none; cursor: pointer;
+  }
+  #sim2-panel input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px;
+    border-radius: 50%; background: #1a56c4; border: none; cursor: pointer;
+    box-shadow: 0 1px 3px rgba(20,24,50,0.25);
+  }
+  #sl-lam::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px;
+    border-radius: 50%; background: #1a56c4; border: none; cursor: pointer;
+  }
+  #sl-lam::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%; background: #1a56c4; border: none; cursor: pointer;
+  }
+  .sim2-slide-bar {
+    width: 100%; display: flex; align-items: center; gap: 0.7rem;
+    background: #f8faff; border: 1px solid #e5e7eb; border-radius: 14px;
+    padding: 0.7rem 1rem; margin-top: 0.9rem;
+  }
+  .sim2-tip {
+    margin-top: 0.6rem; min-height: 34px; font-size: 0.82rem;
+    padding: 0.5rem 0.9rem; border-radius: 7px; display: none;
+  }
+
+/* ── EMAIL / PROFILE CARD ── */
+.email-card {
+  position: fixed;
+  top: 130px;
+  right: 20px;
+  width: 220px;
+  background: #fff;
+  border: 2px solid #2563eb;
+  border-radius: 12px;
+  padding: 14px;
+  z-index: 150;
+  box-shadow: 0 4px 20px rgba(37,99,235,0.15);
+  font-family: 'DM Sans', sans-serif;
+}
+.email-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.email-card-avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.email-card-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.email-card-avatar-placeholder {
+  font-size: 9px; color: #94a3b8; text-align: center;
+  font-weight: 600;
+}
+.email-card-info h4 {
+  font-size: 13px; font-weight: 700; color: #1e293b; margin: 0;
+}
+.email-card-info p {
+  font-size: 11px; color: #64748b; margin: 2px 0 0;
+}
+.email-card-body {
+  font-size: 12px; color: #334155; line-height: 1.6;
+}
+.email-card-body textarea {
+  width: 100%; min-height: 60px;
+  border: 1px solid #e2e8f0; border-radius: 6px;
+  padding: 6px; font-size: 11px; font-family: 'DM Sans', sans-serif;
+  resize: vertical; outline: none;
+}
+.email-card-body textarea:focus { border-color: #2563eb; }
+.email-card-markdown {
+  margin-top: 8px; padding: 8px;
+  background: #f8fafc; border-radius: 6px;
+  font-size: 11px; color: #475569; line-height: 1.5;
+  min-height: 40px;
+}
+.email-card-markdown:empty::before {
+  content: "Markdown preview will appear here...";
+  color: #94a3b8; font-style: italic;
+}
+.email-card-toggle {
+  position: fixed;
+  top: 132px;
+  right: 24px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: #2563eb; color: #fff;
+  border: none; cursor: pointer;
+  z-index: 151;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+  transition: all 0.2s ease;
+}
+.email-card-toggle:hover { background: #1e40af; transform: scale(1.1); }
+.email-card.hidden { display: none; }
+@media (max-width: 768px) {
+  .email-card { width: 180px; right: 10px; top: 125px; }
+  .email-card-toggle { top: 127px; right: 14px; }
+}
+</style>
+
+
+<base target="_blank">
+</head>
+<body>
+
+<!-- ═══ OLD NAV (hidden) ═══ -->
+<nav style="display:none!important;"></nav>
+
+<!-- ═══ NEW TOP NAV (card style with image upload) ═══ -->
+<div class="nav-wrapper">
+  <div class="nav-container">
+    <a href="ydse_geometry.html" class="nav-arrow-btn" title="Previous">&#9664;</a>
+
+    <ul class="nav-tabs-list">
+
+      <a href="reality_yst.html">
+        <li class="nav-tab-card ">
+          <div class="tab-img-box">
+            <img src="reality_yst.png" alt="Reality">
+            <div class="tab-card-label">Reality</div>
+          </div>
+        </li>
+      </a>
+
+      <a href="ydse_geometry.html">
+        <li class="nav-tab-card active">
+          <div class="tab-img-box">
+            <img src="ydse_geometry.png" alt="Geometric">
+            <div class="tab-card-label">Geometric</div>
+          </div>
+        </li>
+      </a>
+
+      
+
+      <a href="algebraic_maxima.html">
+        <li class="nav-tab-card">
+          <div class="tab-img-box">
+            <img src="algebraic.png" alt="Algebraic">
+            <div class="tab-card-label">Algebraic</div>
+          </div>
+        </li>
+      </a>
+
+    </ul>
+
+    <a href="algebraic_maxima.html" class="nav-arrow-btn">&#9654;</a>
+  </div>
+</div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="file-img-reality"  accept="image/*" style="display:none" onchange="loadNavImage(this,'img-reality','ph-reality')">
+<input type="file" id="file-img-geometric" accept="image/*" style="display:none" onchange="loadNavImage(this,'img-geometric','ph-geometric')">
+<input type="file" id="file-img-wave"     accept="image/*" style="display:none" onchange="loadNavImage(this,'img-wave','ph-wave')">
+<input type="file" id="file-img-algebraic" accept="image/*" style="display:none" onchange="loadNavImage(this,'img-algebraic','ph-algebraic')">
+
+<div class="progress-strip"><div class="progress-fill" id="progress" style="width:66.66%"></div>
+<!-- ═══ EMAIL / PROFILE CARD ═══ -->
+
+<div class="email-card hidden" id="email-card">
+  <div class="email-card-header">
+    <div class="email-card-avatar" onclick="document.getElementById('email-avatar-input').click()" title="Click to add your photo">
+      <img id="email-avatar-img" src="" alt="" style="display:none;">
+      <div class="email-card-avatar-placeholder" id="email-avatar-ph">Add<br>Photo</div>
+    </div>
+    <div class="email-card-info">
+      <h4>Your Name</h4>
+      <p>your@email.com</p>
+    </div>
+  </div>
+  <div class="email-card-body">
+    <textarea id="email-markdown-input" placeholder="Type markdown here...&#10;**bold** *italic* `code`" oninput="renderMarkdown()"></textarea>
+    <div class="email-card-markdown" id="email-markdown-preview"></div>
+  </div>
+</div>
+<input type="file" id="email-avatar-input" accept="image/*" style="display:none" onchange="loadEmailAvatar(this)">
+
+</div>
+
+
+
+<!-- PAGE 0 - PHASE CLOCK -->
+<div class="page active" id="page-0">
+<div class="split">
+  <div class="pane-left">
+    <h1><em style="color:#702528;">Wave Interference</em></h1>
+    <div class="steps">
+      <div class="step" id="ci-step-1" style="opacity:0; transition:opacity .25s ease;"><div class="badge">1</div><div class="step-text">Each slit S&#8321; and S&#8322; sends out a wave that travels to the screen.</div></div>
+      <div class="step" id="ci-step-2" style="opacity:0; transition:opacity .25s ease;"><div class="badge">2</div><div class="step-text">Both waves leave the slits together - perfectly in step (in phase).</div></div>
+      <div class="step" id="ci-step-3" style="opacity:0; transition:opacity .25s ease;"><div class="badge">3</div><div class="step-text">The extra path &Delta;L makes one wave lag behind the other - a phase shift &phi;.</div></div>
+      <div class="step" id="ci-step-4" style="opacity:0; transition:opacity .25s ease;"><div class="badge">4</div><div class="step-text">In step &rarr; crest meets crest &rarr; waves add &rarr; <b>constructive</b>. Out of step &rarr; crest meets trough &rarr; waves cancel &rarr; <b>destructive</b>.</div></div>
+    </div>
+  </div>
+  <div class="pane-right">
+    <div class="panel-card" style="position: relative;">
+      <div class="panel-head">
+        <span class="panel-title"></span>
+        <div class="dots" id="pc-sim-dots"></div>
+        <button id="sim2-toggle-btn" onclick="toggleSim2()"></button>
+      </div>
+
+      <!-- ═══ SIMULATION 1 (Phase Clock / Wave) ═══ -->
+      <div id="sim1-wrap">
+      <div id="pc-sim-clock">
+        <div class="selector" id="ci-selector" style="opacity:0; transition:opacity .25s ease;">
+          <button class="sel-btn on" id="ci-con" onclick="ciMode(0)">Constructive &middot; in phase</button>
+          <button class="sel-btn" id="ci-des" onclick="ciMode(180)">Destructive &middot; out of phase</button>
+        </div>
+
+        <svg viewBox="0 0 700 300" width="100%" style="min-height:300px;" id="ci-svg">
+          <rect id="ci-bg" x="0" y="0" width="700" height="300" rx="8" fill="#0a0a0a" opacity="0" style="transition:opacity .25s ease;"/>
+          <g id="ci-g-labels" opacity="0" style="transition:opacity .25s ease;">
+          <text x="12" y="64" font-size="13" font-family="Arial" font-weight="700" fill="#fff">Wave from</text>
+          <text x="12" y="82" font-size="13" font-family="Arial" font-weight="700" fill="#fff">slit S&#8321;</text>
+          <text x="12" y="184" font-size="13" font-family="Arial" font-weight="700" fill="#fff">Wave from</text>
+          <text x="12" y="202" font-size="13" font-family="Arial" font-weight="700" fill="#fff">slit S&#8322;</text>
+          </g>
+
+          <defs><clipPath id="ciInClip"><rect x="0" y="0" width="420" height="300"/></clipPath></defs>
+          <g id="ci-g-input" opacity="0" style="transition:opacity .25s ease;">
+            <line x1="120" y1="70"  x2="420" y2="70"  stroke="#333" stroke-width="1"/>
+            <line x1="120" y1="190" x2="420" y2="190" stroke="#333" stroke-width="1"/>
+            <g clip-path="url(#ciInClip)">
+              <path id="ci-w1" d="" fill="none" stroke="#ff4d4d" stroke-width="2.5"/>
+              <path id="ci-w2" d="" fill="none" stroke="#4f7cff" stroke-width="2.5"/>
+            </g>
+          </g>
+
+          <g id="ci-g-meet" opacity="0" style="transition:opacity .25s ease;">
+            <line x1="420" y1="32" x2="420" y2="228" stroke="#60ccf3" stroke-width="1.5"/>
+            <text x="420" y="24" font-size="10" font-family="Arial" fill="#fff" text-anchor="middle">they meet here</text>
+          </g>
+
+          <defs><clipPath id="ciResClip"><rect x="421" y="0" width="289" height="300"/></clipPath></defs>
+          <g id="ci-g-res" opacity="0" style="transition:opacity .25s ease;">
+            <line x1="420" y1="130" x2="678" y2="130" stroke="#333" stroke-width="1"/>
+            <g clip-path="url(#ciResClip)">
+              <path id="ci-o1" d="" fill="none" stroke="#ff4d4d" stroke-width="1.6" opacity="0.55"/>
+              <path id="ci-o2" d="" fill="none" stroke="#4f7cff" stroke-width="1.6" opacity="0.55" stroke-dasharray="6,5"/>
+              <path id="ci-res" d="" fill="none" stroke="#2ee07a" stroke-width="3.5"/>
+            </g>
+            <text id="ci-reslbl" x="676" y="56" font-size="12" font-family="Arial" font-weight="700" text-anchor="end" fill="#2ee07a">wave add</text>
+          </g>
+        </svg>
+
+        <div class="banner b" id="ci-banner" style="opacity:0; transition:opacity .25s ease;">&#9889; In phase &rarr; crest meets crest &rarr; waves ADD &rarr; CONSTRUCTIVE</div>
+      </div>
+
+      <div id="pc-sim-wave" style="display:none;">
+        <div class="selector" id="rt-selector" style="opacity:0; transition:opacity .25s ease;">
+          <button class="sel-btn on" onclick="rtGo(0)">Position wave</button>
+          <button class="sel-btn"    onclick="rtGo(1)">Angle Frac</button>
+          <button class="sel-btn"    onclick="rtGo(2)">Two Waves</button>
+        </div>
+
+        <div class="rt-panel" id="rt-panel-1">
+          <button class="formula-toggle-btn" id="rt1-ctrl-btn" style="opacity:0; transition:opacity .25s ease;" onclick="toggleBox('rt1-ctrl','rt1-ctrl-btn','Show angles','Hide angles')">Show angles</button>
+          <div class="slide-controls" id="rt1-ctrl" style="margin:0 0 0.7rem; display:none;">
+            <button class="play-btn" id="rt1-playbtn" onclick="rt1Toggle()">&#9654; Play</button>
+            <button class="play-btn ghost" onclick="rt1Go(0)">0&deg;</button>
+            <button class="play-btn ghost" onclick="rt1Go(90)">90&deg;</button>
+            <button class="play-btn ghost" onclick="rt1Go(180)">180&deg;</button>
+            <button class="play-btn ghost" onclick="rt1Go(270)">270&deg;</button>
+            <button class="play-btn ghost" onclick="rt1Go(360)">360&deg;</button>
+            <span class="wt-angle" id="rt1-angle">0&deg;</span>
+          </div>
+
+          <div class="row-label" id="rt1-rowlbl" style="opacity:0; transition:opacity .25s ease;">Position wave &nbsp;<span style="font-weight:400;font-size:0.8rem;color:#6b6f86;">(x-axis = position, one wavelength &lambda;)</span></div>
+          <svg viewBox="0 0 760 200" width="100%" style="min-height:180px;" id="rt1-rad">
+            <g id="rt1-g-circle" style="opacity:0; transition:opacity .25s ease;">
+            <circle cx="105" cy="100" r="78" fill="none" stroke="#111" stroke-width="2"/>
+            <line x1="27"  y1="100" x2="183" y2="100" stroke="#111" stroke-width="1"/>
+            <line x1="105" y1="22"  x2="105" y2="178" stroke="#111" stroke-width="1"/>
+            <g stroke="#111" stroke-width="2">
+              <line x1="105" y1="22"  x2="105" y2="30"/><line x1="105" y1="170" x2="105" y2="178"/>
+              <line x1="27"  y1="100" x2="35"  y2="100"/><line x1="175" y1="100" x2="183" y2="100"/>
+            </g>
+            <text x="105" y="16"  fill="#111" font-size="11" font-family="Arial" text-anchor="middle">&lambda;/4</text>
+            <text x="190" y="96"  fill="#111" font-size="11" font-family="Arial">0</text>
+            <text x="190" y="108" fill="#111" font-size="11" font-family="Arial">&lambda;</text>
+            <text x="22"  y="104" fill="#111" font-size="11" font-family="Arial" text-anchor="end">&lambda;/2</text>
+            <text x="105" y="195" fill="#111" font-size="11" font-family="Arial" text-anchor="middle">3&lambda;/4</text>
+            <line id="rt1-radR"   x1="105" y1="100" x2="183" y2="100" stroke="#d11" stroke-width="3" stroke-linecap="round"/>
+            <circle id="rt1-radTip"  cx="183" cy="100" r="4.5" fill="#d11"/>
+            </g>
+            <g id="rt1-g-axis" style="opacity:0; transition:opacity .25s ease;">
+            <line id="rt1-radLink"   x1="183" y1="100" x2="250" y2="100" stroke="#d11" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.7"/>
+            <line x1="250" y1="100" x2="752" y2="100" stroke="#111" stroke-width="2.5"/>
+            <line x1="250" y1="22"  x2="250" y2="178" stroke="#111" stroke-width="2.5"/>
+            <g stroke="#111" stroke-width="2">
+              <line x1="375" y1="94" x2="375" y2="106"/><line x1="500" y1="94" x2="500" y2="106"/>
+              <line x1="626" y1="94" x2="626" y2="106"/><line x1="751" y1="94" x2="751" y2="106"/>
+            </g>
+            <g fill="#111" font-size="11" font-family="Arial" text-anchor="middle">
+              <text x="258" y="120">0</text><text x="375" y="120">&lambda;/4</text>
+              <text x="500" y="120">&lambda;/2</text><text x="626" y="120">3&lambda;/4</text><text x="745" y="120">&lambda;</text>
+            </g>
+            <path id="rt1-radWave" d="" fill="none" stroke="#d11" stroke-width="2.5"/>
+            <circle id="rt1-radWdot" cx="250" cy="100" r="4.5" fill="#d11"/>
+            </g>
+          </svg>
+
+        </div>
+
+        <div class="rt-panel" id="rt-panel-2" style="display:none">
+          <button class="formula-toggle-btn" id="rt2-ctrl-btn" onclick="toggleBox('rt2-ctrl','rt2-ctrl-btn','Show angles','Hide angles')">Show angles</button>
+          <div class="slide-controls" id="rt2-ctrl" style="margin:0 0 0.7rem; display:none;">
+            <button class="play-btn" id="rt2-playbtn" onclick="rt2Toggle()">&#9654; Play</button>
+            <button class="play-btn ghost rt2-btn on"  onclick="rt2SetStep(90)">90&deg;</button>
+            <button class="play-btn ghost rt2-btn"     onclick="rt2SetStep(180)">180&deg;</button>
+            <button class="play-btn ghost rt2-btn"     onclick="rt2SetStep(270)">270&deg;</button>
+            <button class="play-btn ghost rt2-btn"     onclick="rt2SetStep(360)">360&deg;</button>
+          </div>
+
+          <div class="row-label">In degrees</div>
+          <svg viewBox="0 0 620 170" width="100%" style="min-height:150px;" id="rt2-af-deg">
+            <line x1="30" y1="85" x2="612" y2="85" stroke="#111" stroke-width="2.5"/>
+            <line x1="30" y1="15" x2="30"  y2="155" stroke="#111" stroke-width="2.5"/>
+            <g stroke="#111" stroke-width="2">
+              <line x1="175" y1="79" x2="175" y2="91"/><line x1="320" y1="79" x2="320" y2="91"/>
+              <line x1="465" y1="79" x2="465" y2="91"/><line x1="610" y1="79" x2="610" y2="91"/>
+            </g>
+            <g fill="#111" font-size="11" font-family="Arial" text-anchor="middle">
+              <text x="40"  y="102">0&deg;</text><text x="175" y="102">90&deg;</text>
+              <text x="320" y="102">180&deg;</text><text x="465" y="102">270&deg;</text><text x="600" y="102">360&deg;</text>
+            </g>
+            <line id="rt2-deg-hl"  x1="30" y1="85" x2="175" y2="85" stroke="#7a2fd0" stroke-width="4"/>
+            <text id="rt2-deg-lbl" x="100" y="118" fill="#7a2fd0" font-size="15" font-weight="700" font-family="Arial" text-anchor="middle">90&deg;</text>
+            <path id="rt2-deg-wave" d="" fill="none" stroke="#d11" stroke-width="2.5"/>
+          </svg>
+
+          <div class="row-divider"></div>
+
+          <div class="row-label">In position</div>
+          <svg viewBox="0 0 620 170" width="100%" style="min-height:150px;" id="rt2-af-rad">
+            <line x1="30" y1="85" x2="612" y2="85" stroke="#111" stroke-width="2.5"/>
+            <line x1="30" y1="15" x2="30"  y2="155" stroke="#111" stroke-width="2.5"/>
+            <g stroke="#111" stroke-width="2">
+              <line x1="175" y1="79" x2="175" y2="91"/><line x1="320" y1="79" x2="320" y2="91"/>
+              <line x1="465" y1="79" x2="465" y2="91"/><line x1="610" y1="79" x2="610" y2="91"/>
+            </g>
+            <g fill="#111" font-size="11" font-family="Arial" text-anchor="middle">
+              <text x="40"  y="102">0</text><text x="175" y="102">&lambda;/4</text>
+              <text x="320" y="102">&lambda;/2</text><text x="465" y="102">3&lambda;/4</text><text x="600" y="102">&lambda;</text>
+            </g>
+            <line id="rt2-rad-hl"  x1="30" y1="85" x2="175" y2="85" stroke="#7a2fd0" stroke-width="4"/>
+            <text id="rt2-rad-lbl" x="100" y="118" fill="#7a2fd0" font-size="15" font-weight="700" font-family="Arial" text-anchor="middle">&lambda;/4</text>
+            <path id="rt2-rad-wave" d="" fill="none" stroke="#d11" stroke-width="2.5"/>
+          </svg>
+        </div>
+
+        <div class="rt-panel" id="rt-panel-3" style="display:none">
+          <button class="formula-toggle-btn" id="rt3-sel-btn" onclick="toggleBox('rt3-sel-wrap','rt3-sel-btn','Show &Delta;L options','Hide &Delta;L options')">Show &Delta;L options</button>
+          <div class="slide-controls" id="rt3-sel-wrap" style="margin:0 0 0.7rem; display:none;">
+            <button class="play-btn ghost rt3-btn"    data-m="0.25" onclick="rt3Set(0.25)">&Delta;L = &lambda;/4</button>
+            <button class="play-btn ghost rt3-btn on" data-m="0.5"  onclick="rt3Set(0.5)">&Delta;L = &lambda;/2</button>
+            <button class="play-btn ghost rt3-btn"    data-m="0.75" onclick="rt3Set(0.75)">&Delta;L = 3&lambda;/4</button>
+            <button class="play-btn ghost rt3-btn"    data-m="1"    onclick="rt3Set(1)">&Delta;L = &lambda;</button>
+            <button class="play-btn ghost rt3-btn"    data-m="1.25" onclick="rt3Set(1.25)">&Delta;L = 5&lambda;/4</button>
+            <button class="play-btn ghost rt3-btn"    data-m="1.5"  onclick="rt3Set(1.5)">&Delta;L = 3&lambda;/2</button>
+            <button class="play-btn ghost rt3-btn"    data-m="1.75" onclick="rt3Set(1.75)">&Delta;L = 7&lambda;/4</button>
+            <button class="play-btn ghost rt3-btn"    data-m="2"    onclick="rt3Set(2)">&Delta;L = 2&lambda;</button>
+          </div>
+
+          <button class="formula-toggle-btn" id="rt3-fbtn" onclick="toggleBox('rt3-formula-box','rt3-fbtn','&#128208; Show formula','&#128208; Hide formula')">&#128208; Show formula</button>
+          <div id="rt3-formula-box" style="margin:0 0 0.8rem; display:none;">
+            <div class="formula" style="text-align:left; font-size:0.9rem;">
+              <span class="tag">Phase-shift formula &middot; live</span>
+              <span id="rt3-formula-text">&phi; = (2&pi;/&lambda;) &times; &Delta;L</span>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 760 400" width="100%" style="min-height:360px;" id="rt3-svg">
+            <text x="30" y="16" font-size="12" font-family="Arial" font-weight="700" fill="#222">Both waves on one axis - the gap between them is the phase difference</text>
+            <line x1="560" y1="12" x2="582" y2="12" stroke="#d11" stroke-width="3"/>
+            <text x="586" y="16" font-size="11" font-family="Arial" fill="#d11" font-weight="700">Wave A</text>
+            <line x1="648" y1="12" x2="670" y2="12" stroke="#7a2fd0" stroke-width="3"/>
+            <text x="674" y="16" font-size="11" font-family="Arial" fill="#7a2fd0" font-weight="700">Wave B</text>
+            <line x1="30" y1="92" x2="740" y2="92" stroke="#ccc" stroke-width="1"/>
+            <path id="rt3-Awave" d="" fill="none" stroke="#d11" stroke-width="2.5"/>
+            <path id="rt3-Bwave" d="" fill="none" stroke="#7a2fd0" stroke-width="2.5"/>
+            <g stroke="#c9c9d6" stroke-width="1">
+              <line x1="118.75" y1="88" x2="118.75" y2="96"/>
+              <line x1="207.5"  y1="88" x2="207.5"  y2="96"/>
+              <line x1="296.25" y1="88" x2="296.25" y2="96"/>
+              <line x1="385"    y1="88" x2="385"    y2="96"/>
+              <line x1="473.75" y1="88" x2="473.75" y2="96"/>
+              <line x1="562.5"  y1="88" x2="562.5"  y2="96"/>
+              <line x1="651.25" y1="88" x2="651.25" y2="96"/>
+              <line x1="740"    y1="88" x2="740"    y2="96"/>
+            </g>
+            <g fill="#8a8fa6" font-size="9" font-family="Arial" text-anchor="middle">
+              <text x="30"     y="148">0</text>
+              <text x="118.75" y="148">&lambda;/4 = 90&deg;</text>
+              <text x="207.5"  y="148">&lambda;/2 = 180&deg;</text>
+              <text x="296.25" y="148">3&lambda;/4 = 270&deg;</text>
+              <text x="385"    y="148">&lambda; = 360&deg;</text>
+              <text x="473.75" y="148">5&lambda;/4</text>
+              <text x="562.5"  y="148">3&lambda;/2</text>
+              <text x="651.25" y="148">7&lambda;/4</text>
+              <text x="740"    y="148" text-anchor="end">2&lambda; (position &rarr;)</text>
+            </g>
+            <rect x="255" y="192" width="480" height="9" rx="4.5" fill="#e6e7ef"/>
+            <rect id="rt3-ruler-fill" x="255" y="192" width="120" height="9" rx="4.5" fill="#2f56e6"/>
+            <g stroke="#b9bed4" stroke-width="1">
+              <line x1="255" y1="188" x2="255" y2="205"/>
+              <line x1="375" y1="189" x2="375" y2="204"/>
+              <line x1="495" y1="188" x2="495" y2="205"/>
+              <line x1="615" y1="189" x2="615" y2="204"/>
+              <line x1="735" y1="188" x2="735" y2="205"/>
+            </g>
+            <g fill="#8a8fa6" font-size="9" font-family="Arial" text-anchor="middle">
+              <text x="255" y="216">0</text>
+              <text x="375" y="216">&frac12;&lambda; &middot; 180&deg;</text>
+              <text x="495" y="216">&lambda; &middot; 360&deg;</text>
+              <text x="615" y="216">3&lambda;/2 &middot; 540&deg;</text>
+              <text x="735" y="216" text-anchor="end">2&lambda; &middot; 720&deg;</text>
+            </g>
+            <line                     x1="255" y1="186" x2="255" y2="207" stroke="#2f56e6" stroke-width="2"/>
+            <line id="rt3-ruler-cap2" x1="375" y1="185" x2="375" y2="208" stroke="#2f56e6" stroke-width="2.5"/>
+            <text id="rt3-ruler-lbl"  x="315" y="180" font-size="13" font-weight="700" font-family="Arial" text-anchor="middle" fill="#2f56e6">&Delta;L = &frac12;&lambda; &rarr; &phi; = 180&deg;</text>
+            <text x="30" y="240" font-size="12" font-family="Arial" font-weight="700" fill="#1f9d63">Resultant = Wave A + Wave B</text>
+            <text id="rt3-Rlabel" x="740" y="240" font-size="12" font-family="Arial" font-weight="700" text-anchor="end" fill="#1f9d63">waves add &rarr; BIG</text>
+            <line x1="30" y1="310" x2="740" y2="310" stroke="#ccc" stroke-width="1"/>
+            <path id="rt3-Rwave" d="" fill="none" stroke="#1f9d63" stroke-width="3"/>
+          </svg>
+          <div class="banner b" id="rt3-banner">&#9680; &phi; = 90&deg; &rarr; &frac14; wave shift &rarr; PARTIAL</div>
+          <div style="margin-top:0.7rem; display:flex; align-items:center; gap:0.5rem; font-family:Arial; font-size:0.85rem; font-weight:700; color:#1a56c4;">
+            Move waves
+            <input type="range" id="rt3-move" min="0" max="360" value="0" step="1" oninput="rt3Move(this.value)" style="flex:1; max-width:500px; vertical-align:middle;">
+          </div>
+        </div>
+
+        <button class="formula-toggle-btn" id="rt-cap-btn" onclick="rtToggleCaption()" style="display:block; width:fit-content; margin-top:1.75rem; opacity:0; transition:opacity .25s ease;">Show explanation</button>
+        <div class="caption" id="rt-caption" style="min-height:80px; display:none;">
+          <b>Position wave</b> - The same wave, now showing the angle in both degrees and radians. The circle's arm connects directly to the wave point. <i>Next:</i> angle = what fraction of the wave.
+        </div>
+      </div>
+      </div><!-- /sim1-wrap -->
+
+      <!-- ═══ SIMULATION 2 (Fringe Structure) - inline, same card ═══ -->
+      <div id="sim2-panel">
+        <div style="position:relative;width:100%;">
+          <canvas id="cvs-struct" width="680" height="420" style="cursor:pointer;width:100%;border-radius:10px;" onclick="structClick(event)"></canvas>
+          <div id="struct-scale" style="position:absolute;inset:0;pointer-events:none;"></div>
+        </div>
+
+        <div id="struct-tip" class="sim2-tip"></div>
+
+        <div class="sim2-slide-bar" style="background: #fff; border: 1px solid #e7e9f2; border-radius: 14px; box-shadow: 0 4px 16px rgba(20,24,50,0.05); padding: 0.7rem 1rem;">
+          <input type="range" id="sl-lam" min="0.2" max="4" step="0.05" value="1" oninput="upGeom()" style="width: 100%; -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; background: #f0f0f0; outline: none; cursor: pointer;">
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-slide-bar" id="ci-slide-bar" style="margin-top:1rem;">
+      <input type="range" id="ci-phase" min="0" max="360" value="0" step="1" oninput="ciSlide(this.value)">
+    </div>
+
+    <div class="sim-slide-bar" id="rt1-slide-bar" style="display:none; margin-top:1rem;">
+      <input type="range" id="rt1-slide" min="0" max="360" value="0" step="1"
+             oninput="rt1SlideInput(this.value)">
+      <span class="sim-angle-lbl" id="rt1-slide-lbl">0&deg;</span>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- PAGE 1 - ALGEBRA -->
+<div class="page" id="page-1">
+<div class="split">
+  <div class="pane-left">
+    <div class="stage-label">Algebra</div>
+    <h1>The <em>Phase Translator</em></h1>
+    <div class="steps">
+      <div class="step"><div class="badge">1</div><div class="step-text">&lambda; of path difference always means 360&deg; of phase shift.</div></div>
+      <div class="step"><div class="badge">2</div><div class="step-text">&Delta;L = n&lambda; &rarr; hands realign &rarr; constructive.</div></div>
+      <div class="step"><div class="badge">3</div><div class="step-text">&Delta;L = (n+&frac12;)&lambda; &rarr; hands oppose &rarr; destructive.</div></div>
+      <div class="step"><div class="badge">4</div><div class="step-text">Substitute &Delta;L = d. sin&theta; to get the angles of the fringes.</div></div>
+    </div>
+    <div class="subhead">Master Equations</div>
+    <button class="formula-toggle-btn" id="alg-formula-btn" style="margin-bottom: 1rem;" onclick="toggleBox('formula-box','alg-formula-btn','Show formula','Hide formula')">Show formula</button>
+    <div id="formula-box" style="display: none;">
+      <div class="formula-grid">
+        <div class="formula-mini">
+          <span class="tag">Translator</span>
+          &phi; = (2&pi; / &lambda;) &middot; &Delta;L
+        </div>
+        <div class="formula-mini">
+          <span class="tag">Constructive</span>
+          &Delta;L = n &lambda; &nbsp; (n = 0, &plusmn;1, &plusmn;2 &hellip;) &nbsp; &rarr; &nbsp; <span style="color:var(--bright);">&lambda;, 2&lambda;, 3&lambda;, 4&lambda;</span>
+        </div>
+        <div class="formula-mini">
+          <span class="tag">Destructive</span>
+          &Delta;L = (n + &frac12;) &lambda; &nbsp; &rarr; &nbsp; <span style="color:var(--dark);">&lambda;/2, 3&lambda;/2, 5&lambda;/2</span>
+        </div>
+        <div class="formula-mini green">
+          <span class="tag">Connect to geometry</span>
+          &Delta;L = d. sin&theta; = n&lambda; &nbsp; &rArr; &nbsp; sin&theta; = n&lambda; / d
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pane-right">
+    <div class="panel-card">
+      <div class="panel-head">
+        <span class="panel-title">Translation Table</span>
+      </div>
+      <table class="ptable">
+        <thead>
+          <tr><th>Path diff &Delta;L</th><th>Phase &phi;</th><th>Hands</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>0&deg;</td><td>12 vs 12</td><td><span class="pill-b">CONSTRUCTIVE</span></td></tr>
+          <tr><td>&lambda;/4</td><td>90&deg;</td><td>12 vs 3</td><td><span class="pill-p">PARTIAL</span></td></tr>
+          <tr><td>&lambda;/2</td><td>180&deg;</td><td>12 vs 6</td><td><span class="pill-d">DESTRUCTIVE</span></td></tr>
+          <tr><td>3&lambda;/4</td><td>270&deg;</td><td>12 vs 9</td><td><span class="pill-p">PARTIAL</span></td></tr>
+          <tr><td>&lambda;/3</td><td>120&deg;</td><td>12 vs 4</td><td><span class="pill-p">PARTIAL</span></td></tr>
+          <tr><td>&lambda;</td><td>360&deg;</td><td>12 vs 12</td><td><span class="pill-b">CONSTRUCTIVE</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="formula-toggle-btn" id="alg-cap-btn" style="margin-top:1.25rem;" onclick="toggleBox('alg-caption','alg-cap-btn','Show explanation','Hide explanation')">Show explanation</button>
+    <div class="caption" id="alg-caption" style="display:none;">
+      Every <b>&lambda;</b> of extra path = one full clock turn &rarr; back to 12 &rarr; <b>constructive</b>. A <b>&frac12;&lambda;</b> offset puts the hand at 6 &rarr; <b>destructive</b>.
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 0 SCRIPTS (unchanged)
+══════════════════════════════════════════════ -->
+<script>
+  const pages = ['page-0','page-1'];
+  function goTo(n) {
+    pages.forEach((p,i) => {
+      const el = document.getElementById(p);
+      if(el) el.style.display = (i===n)?'block':'none';
+    });
+    document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active', i===n));
+    const progress = document.getElementById('progress');
+    if(progress) progress.style.width = ((n+1)/pages.length * 100) + '%';
+    window.scrollTo(0,0);
+  }
+
+  function pcSimView(v){
+    var c=document.getElementById("pc-sim-clock"), w=document.getElementById("pc-sim-wave");
+    if(c) c.style.display=(v===0)?"block":"none";
+    if(w) w.style.display=(v===1)?"block":"none";
+    var dc=document.getElementById("pc-dot-clock"); if(dc) dc.className="pdot"+(v===0?" fill":"");
+    var dw=document.getElementById("pc-dot-wave"); if(dw) dw.className="pdot"+(v===1?" fill":"");
+    var pcb=document.getElementById("pc-cap-btn"); if(pcb) pcb.style.display=(v===0)?"":"none";
+    var pcc=document.getElementById("caption"); if(pcc && v===1) pcc.style.display="none";
+    var wsb=document.getElementById("rt1-slide-bar"); if(wsb) wsb.style.display=(v===1 && rtCurrent===0)?"flex":"none";
+    if(v===1){
+      rt1Angle = 0;
+      rt1DrawBlank();
+    }
+  }
+
+  function toggleBox(boxId, btnId, showText, hideText) {
+    const c = document.getElementById(boxId), b = document.getElementById(btnId);
+    if (!c) return;
+    const hidden = (c.style.display === 'none');
+    c.style.display = hidden ? '' : 'none';
+    if (b) b.innerHTML = hidden ? hideText : showText;
+  }
+
+  const rtCaptions = [
+    '<b>Position wave</b> - The same wave, now showing the angle in both degrees and radians. The circle\'s arm connects directly to the wave point. <i>Next:</i> angle = what fraction of the wave.',
+    '<b>Angle Fraction</b> - 90\u00B0 = \u00BC, 180\u00B0 = \u00BD ... the angle tells you what fraction of the wave has passed. <i>Next:</i> take two such circles.',
+    '<b>Two Waves</b> - Pick \u0394L; \u03C6 = (2\u03C0/\u03BB)\u00D7\u0394L updates live. \u0394L = n\u03BB \u2192 constructive (waves add \u2192 big). \u0394L = (n+\u00BD)\u03BB \u2192 destructive (waves cancel \u2192 flat).'
+  ];
+  let rtCurrent = 0;
+
+  function rtToggleCaption() {
+    const c = document.getElementById('rt-caption');
+    const b = document.getElementById('rt-cap-btn');
+    if (!c) return;
+    const hidden = c.style.display === 'none';
+    c.style.display = hidden ? 'block' : 'none';
+    if (b) b.textContent = hidden ? 'Hide explanation' : 'Show explanation';
+  }
+
+  function rtGo(n) {
+    document.querySelectorAll('.rt-panel').forEach((p, i) => { p.style.display = (i === n) ? 'block' : 'none'; });
+    document.querySelectorAll('#rt-selector .sel-btn').forEach((b, i) => b.classList.toggle('on', i === n));
+    const cap = document.getElementById('rt-caption');
+    if(cap) cap.innerHTML = rtCaptions[n];
+    const wsb = document.getElementById('rt1-slide-bar');
+    if(wsb) wsb.style.display = (n === 0) ? 'flex' : 'none';
+    if (n !== 0 && rt1Running) {
+      rt1Running = false; if (rt1RAF) cancelAnimationFrame(rt1RAF);
+      const btn = document.getElementById('rt1-playbtn'); if(btn) btn.textContent='\u25B6 Play';
+      const spb = document.getElementById('rt1-slide-play'); if(spb) spb.textContent='\u25B6';
+    }
+    if (n !== 0 && rt1SlideRunning) {
+      rt1SlideRunning = false; if (rt1SlideRAF) cancelAnimationFrame(rt1SlideRAF);
+      const spb = document.getElementById('rt1-slide-play'); if(spb) spb.textContent='\u25B6';
+    }
+    if (n !== 0) {
+      const ts = document.getElementById('rt-selector'); if(ts) ts.style.opacity = 1;
+      const se = document.getElementById('rt-cap-btn');  if(se) se.style.opacity = 1;
+    }
+    if (n === 0) {
+      rt1Angle = 0;
+      rt1DrawBlank();
+      const sl = document.getElementById('rt1-slide'); if(sl) sl.value = 0;
+      const slLbl = document.getElementById('rt1-slide-lbl'); if(slLbl) slLbl.textContent = '0\u00B0';
+      const angleLbl = document.getElementById('rt1-angle'); if(angleLbl) angleLbl.textContent = '0\u00B0';
+    }
+    if (n === 1 && !rt2Timer)   rt2Toggle();
+    rtCurrent = n;
+  }
+
+  const RT1C = { cx: 105, cy: 100, R: 78, x0: 250, xEnd: 751, amp: 72 };
+  let rt1RAF = null, rt1Angle = 0, rt1Running = false;
+  let rt1SlideRAF = null, rt1SlideRunning = false;
+
+  function rt1DrawBlank() {
+    const c = RT1C;
+    const tx = c.cx + c.R, ty = c.cy;
+    const r = document.getElementById('rt1-radR');
+    if(r) { r.setAttribute('x2', tx.toFixed(1)); r.setAttribute('y2', ty.toFixed(1)); }
+    const tip = document.getElementById('rt1-radTip');
+    if(tip) { tip.setAttribute('cx', tx.toFixed(1)); tip.setAttribute('cy', ty.toFixed(1)); }
+    const wave = document.getElementById('rt1-radWave');
+    if(wave) wave.setAttribute('d', '');
+    const wdot = document.getElementById('rt1-radWdot');
+    if(wdot) { wdot.setAttribute('cx', c.x0.toFixed(1)); wdot.setAttribute('cy', c.cy.toFixed(1)); }
+    const link = document.getElementById('rt1-radLink');
+    if(link) {
+      link.setAttribute('x1', tx.toFixed(1)); link.setAttribute('y1', ty.toFixed(1));
+      link.setAttribute('x2', c.x0.toFixed(1)); link.setAttribute('y2', c.cy.toFixed(1));
+    }
+    const lbl = document.getElementById('rt1-angle'); if(lbl) lbl.textContent = '0\u00B0';
+    const sl = document.getElementById('rt1-slide'); if(sl) sl.value = 0;
+    const slLbl = document.getElementById('rt1-slide-lbl'); if(slLbl) slLbl.textContent = '0\u00B0';
+    const gc = document.getElementById('rt1-g-circle'); if(gc) gc.style.opacity = 0;
+    const ga = document.getElementById('rt1-g-axis');   if(ga) ga.style.opacity = 0;
+    const rl = document.getElementById('rt1-rowlbl');   if(rl) rl.style.opacity = 0;
+    const ts = document.getElementById('rt-selector');  if(ts) ts.style.opacity = 0;
+    const sa = document.getElementById('rt1-ctrl-btn'); if(sa) sa.style.opacity = 0;
+    const se = document.getElementById('rt-cap-btn');   if(se) se.style.opacity = 0;
+  }
+
+  function rt1DrawRow(prefix, deg) {
+    const c = RT1C, span = c.xEnd - c.x0;
+    const rad = deg * Math.PI / 180;
+    const tx = c.cx + c.R * Math.cos(rad);
+    const ty = c.cy - c.R * Math.sin(rad);
+    const r = document.getElementById('rt1-' + prefix + 'R');
+    if(r) { r.setAttribute('x2', tx.toFixed(1)); r.setAttribute('y2', ty.toFixed(1)); }
+    const tip = document.getElementById('rt1-' + prefix + 'Tip');
+    if(tip) { tip.setAttribute('cx', tx.toFixed(1)); tip.setAttribute('cy', ty.toFixed(1)); }
+    const px = (deg / 360) * span; let d = '';
+    for (let i = 0; i <= Math.round(px); i++) {
+      const a = (i / span) * 2 * Math.PI;
+      const y = c.cy - c.amp * Math.sin(a);
+      d += (i === 0 ? 'M' : 'L') + (c.x0 + i).toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    }
+    const wave = document.getElementById('rt1-' + prefix + 'Wave');
+    if(wave) wave.setAttribute('d', d);
+    const endX = c.x0 + px;
+    const endY = c.cy - c.amp * Math.sin((px / span) * 2 * Math.PI);
+    const wdot = document.getElementById('rt1-' + prefix + 'Wdot');
+    if(wdot) { wdot.setAttribute('cx', endX.toFixed(1)); wdot.setAttribute('cy', endY.toFixed(1)); }
+    const link = document.getElementById('rt1-' + prefix + 'Link');
+    if(link) {
+      link.setAttribute('x1', tx.toFixed(1)); link.setAttribute('y1', ty.toFixed(1));
+      link.setAttribute('x2', endX.toFixed(1)); link.setAttribute('y2', endY.toFixed(1));
+    }
+  }
+
+  function rt1Render(deg) {
+    rt1Angle = deg;
+    rt1DrawRow('rad', deg);
+    const lbl = document.getElementById('rt1-angle');
+    if(lbl) lbl.textContent = Math.round(deg) + '\u00B0';
+    const sl = document.getElementById('rt1-slide');
+    if(sl) sl.value = Math.round(deg);
+    const slLbl = document.getElementById('rt1-slide-lbl');
+    if(slLbl) slLbl.textContent = Math.round(deg) + '\u00B0';
+    const f = deg / 360;
+    const rl = document.getElementById('rt1-rowlbl');
+    if(rl){ let o0 = f / 0.06; o0 = o0 < 0 ? 0 : (o0 > 1 ? 1 : o0); rl.style.opacity = o0; }
+    const gc = document.getElementById('rt1-g-circle');
+    if(gc){ let o1 = f / 0.10; o1 = o1 < 0 ? 0 : (o1 > 1 ? 1 : o1); gc.style.opacity = o1; }
+    const ga = document.getElementById('rt1-g-axis');
+    if(ga){ let o2 = (f - 0.08) / 0.10; o2 = o2 < 0 ? 0 : (o2 > 1 ? 1 : o2); ga.style.opacity = o2; }
+    let ob = (f - 0.10) / 0.50; ob = ob < 0 ? 0 : (ob > 1 ? 1 : ob);
+    const ts = document.getElementById('rt-selector');  if(ts) ts.style.opacity = ob;
+    const sa = document.getElementById('rt1-ctrl-btn'); if(sa) sa.style.opacity = ob;
+    const se = document.getElementById('rt-cap-btn');   if(se) se.style.opacity = ob;
+  }
+
+  function rt1Toggle() {
+    const btn = document.getElementById('rt1-playbtn');
+    if (rt1SlideRunning) {
+      rt1SlideRunning = false;
+      if (rt1SlideRAF) cancelAnimationFrame(rt1SlideRAF);
+      rt1SlideRAF = null;
+      const spb = document.getElementById('rt1-slide-play');
+      if(spb) spb.textContent = '\u25B6';
+    }
+    if (rt1Running) {
+      rt1Running = false;
+      if (rt1RAF) cancelAnimationFrame(rt1RAF);
+      rt1RAF = null;
+      if(btn) btn.textContent = '\u25B6 Play';
+      return;
+    }
+    rt1Running = true;
+    if(btn) btn.textContent = '\u23F8 Pause';
+    if (rt1Angle >= 360) rt1Angle = 0;
+    function step() {
+      if (!rt1Running) return;
+      rt1Angle += 0.35;
+      if (rt1Angle >= 360) rt1Angle = 0;
+      rt1Render(rt1Angle);
+      rt1RAF = requestAnimationFrame(step);
+    }
+    step();
+  }
+
+  function rt1Go(deg) {
+    if(rt1Running){ rt1Running=false; if(rt1RAF) cancelAnimationFrame(rt1RAF); rt1RAF=null; }
+    if(rt1SlideRunning){ rt1SlideRunning=false; if(rt1SlideRAF) cancelAnimationFrame(rt1SlideRAF); rt1SlideRAF=null; }
+    const btn = document.getElementById('rt1-playbtn'); if(btn) btn.textContent = '\u25B6 Play';
+    const spb = document.getElementById('rt1-slide-play'); if(spb) spb.textContent = '\u25B6';
+    rt1Render(deg);
+  }
+
+  function rt1SlideInput(v) {
+    if (rt1Running) {
+      rt1Running = false;
+      if (rt1RAF) cancelAnimationFrame(rt1RAF);
+      rt1RAF = null;
+      const btn = document.getElementById('rt1-playbtn');
+      if(btn) btn.textContent = '\u25B6 Play';
+    }
+    if (rt1SlideRunning) {
+      rt1SlideRunning = false;
+      if (rt1SlideRAF) cancelAnimationFrame(rt1SlideRAF);
+      rt1SlideRAF = null;
+      const spb = document.getElementById('rt1-slide-play');
+      if(spb) spb.textContent = '\u25B6';
+    }
+    rt1Render(parseFloat(v));
+  }
+
+  function rt1SlidePlay() {
+    const spb = document.getElementById('rt1-slide-play');
+    if (rt1Running) {
+      rt1Running = false;
+      if (rt1RAF) cancelAnimationFrame(rt1RAF);
+      rt1RAF = null;
+      const btn = document.getElementById('rt1-playbtn');
+      if(btn) btn.textContent = '\u25B6 Play';
+    }
+    if (rt1SlideRunning) {
+      rt1SlideRunning = false;
+      if (rt1SlideRAF) cancelAnimationFrame(rt1SlideRAF);
+      rt1SlideRAF = null;
+      if(spb) spb.textContent = '\u25B6';
+      return;
+    }
+    rt1SlideRunning = true;
+    if(spb) spb.textContent = '\u275A\u275A';
+    function step() {
+      if (!rt1SlideRunning) return;
+      rt1Angle = (rt1Angle + 0.35) % 360;
+      rt1Render(rt1Angle);
+      rt1SlideRAF = requestAnimationFrame(step);
+    }
+    step();
+  }
+
+  const AF2 = { x0: 30, xEnd: 610, cy: 85, amp: 62 };
+  const afLabels2 = { 90: '\u03BB/4', 180: '\u03BB/2', 270: '3\u03BB/4', 360: '\u03BB' };
+  const afStarts2 = { 90: [0, 90, 180, 270], 180: [0, 180], 270: [0, 90], 360: [0] };
+  let rt2Step = 90, rt2Idx = 0, rt2Timer = null;
+
+  function rt2WavePath() {
+    const c = AF2, span = c.xEnd - c.x0; let d = '';
+    for (let i = 0; i <= span; i++) {
+      const a = (i / span) * 2 * Math.PI, y = c.cy - c.amp * Math.sin(a);
+      d += (i === 0 ? 'M' : 'L') + (c.x0 + i).toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    }
+    return d;
+  }
+
+  function rt2Draw() {
+    const c = AF2, span = c.xEnd - c.x0;
+    const wdeg = document.getElementById('rt2-deg-wave');
+    if(wdeg) wdeg.setAttribute('d', rt2WavePath());
+    const wrad = document.getElementById('rt2-rad-wave');
+    if(wrad) wrad.setAttribute('d', rt2WavePath());
+    const start  = afStarts2[rt2Step][rt2Idx];
+    const startX = c.x0 + (start / 360) * span;
+    const endX   = c.x0 + ((start + rt2Step) / 360) * span;
+    const mid    = (startX + endX) / 2;
+    const hdeg = document.getElementById('rt2-deg-hl');
+    if(hdeg) { hdeg.setAttribute('x1', startX.toFixed(1)); hdeg.setAttribute('x2', endX.toFixed(1)); }
+    const hrad = document.getElementById('rt2-rad-hl');
+    if(hrad) { hrad.setAttribute('x1', startX.toFixed(1)); hrad.setAttribute('x2', endX.toFixed(1)); }
+    const dl = document.getElementById('rt2-deg-lbl'); if(dl) { dl.setAttribute('x', mid.toFixed(1)); dl.textContent = rt2Step + '\u00B0'; }
+    const rl = document.getElementById('rt2-rad-lbl'); if(rl) { rl.setAttribute('x', mid.toFixed(1)); rl.textContent = afLabels2[rt2Step]; }
+    document.querySelectorAll('.rt2-btn').forEach(b => b.classList.toggle('on', parseInt(b.textContent) === rt2Step));
+  }
+
+  function rt2SetStep(step) { rt2Step = step; rt2Idx = 0; rt2Draw(); if (!rt2Timer) rt2Toggle(); }
+
+  function rt2Toggle() {
+    const btn = document.getElementById('rt2-playbtn');
+    if (rt2Timer) { clearInterval(rt2Timer); rt2Timer = null; if(btn) btn.textContent = '\u25B6 Play'; return; }
+    if(btn) btn.textContent = '\u23F8 Pause';
+    rt2Timer = setInterval(() => {
+      rt2Idx++;
+      if (rt2Idx >= afStarts2[rt2Step].length) {
+        rt2Idx = 0;
+        const order = [90, 180, 270, 360];
+        rt2Step = order[(order.indexOf(rt2Step) + 1) % order.length];
+      }
+      rt2Draw();
+    }, 2600);
+  }
+
+  const RT3 = { ax: 105, ay: 92, bx: 105, by: 310, r: 70, amp: 65, xw0: 250, xwEnd: 750, cycles: 1,
+                rulerX0: 255, rulerLam: 240 };
+  const rt3Mlabel = { 0: '0', 0.25: '\u03BB/4', 0.5: '\u03BB/2', 0.75: '3\u03BB/4', 1: '\u03BB', 1.25: '5\u03BB/4', 1.5: '3\u03BB/2', 1.75: '7\u03BB/4', 2: '2\u03BB' };
+  const rt3Pi     = { 0: '0', 0.25: '\u03C0/2', 0.5: '\u03C0', 0.75: '3\u03C0/2', 1: '2\u03C0', 1.25: '5\u03C0/2', 1.5: '3\u03C0', 1.75: '7\u03C0/2', 2: '4\u03C0' };
+  let rt3M = 0.5, rt3T = 0, rt3RAF = null, rt3Running = false;
+  const RT3W = { x0: 30, xEnd: 740, ay: 92, ry: 310, amp: 28, cyc: 2 };
+
+  function rt3Render() {
+    const phiFull = 360 * rt3M;
+    const phiRed  = ((phiFull % 360) + 360) % 360;
+    const c = RT3W, span = c.xEnd - c.x0, k = 2 * Math.PI * c.cyc / span;
+    const thA = rt3T * Math.PI / 180, phiR = phiRed * Math.PI / 180;
+    let dA = '', dB = '', dR = '';
+    for (let i = 0; i <= span; i++) {
+      const x  = (c.x0 + i).toFixed(1);
+      const sA = Math.sin(thA - k * i);
+      const sB = Math.sin(thA - phiR - k * i);
+      dA += (i === 0 ? 'M' : 'L') + x + ' ' + (c.ay - c.amp * sA).toFixed(1) + ' ';
+      dB += (i === 0 ? 'M' : 'L') + x + ' ' + (c.ay - c.amp * sB).toFixed(1) + ' ';
+      dR += (i === 0 ? 'M' : 'L') + x + ' ' + (c.ry - c.amp * (sA + sB)).toFixed(1) + ' ';
+    }
+    const wa = document.getElementById('rt3-Awave'); if(wa) wa.setAttribute('d', dA);
+    const wb = document.getElementById('rt3-Bwave'); if(wb) wb.setAttribute('d', dB);
+    const wr = document.getElementById('rt3-Rwave'); if(wr) wr.setAttribute('d', dR);
+    const w = rt3M * RT3.rulerLam, endX = RT3.rulerX0 + w;
+    const fill = document.getElementById('rt3-ruler-fill');
+    if(fill) fill.setAttribute('width', w.toFixed(1));
+    const cap2 = document.getElementById('rt3-ruler-cap2');
+    if(cap2) { cap2.setAttribute('x1', endX.toFixed(1)); cap2.setAttribute('x2', endX.toFixed(1)); }
+    const lbl = document.getElementById('rt3-ruler-lbl');
+    if(lbl) { lbl.setAttribute('x', (RT3.rulerX0 + w / 2).toFixed(1)); lbl.textContent = '\u0394L = ' + rt3Mlabel[rt3M] + ' \u2192 \u03C6 = ' + phiFull + '\u00B0'; }
+  }
+
+  function rt3Set(m) {
+    rt3M = m;
+    document.querySelectorAll('.rt3-btn').forEach(b => b.classList.toggle('on', parseFloat(b.dataset.m) === m));
+    const phiFull = 360 * m, phiRed = ((phiFull % 360) + 360) % 360;
+    const cls = (phiRed === 0) ? 'same' : (phiRed === 180) ? 'opp' : 'partial';
+    const ft = document.getElementById('rt3-formula-text');
+    if (ft) {
+      const tag = (cls === 'same') ? '<b style="color:#1f9d63">CONSTRUCTIVE</b>'
+                : (cls === 'opp')  ? '<b style="color:#d11">DESTRUCTIVE</b>'
+                                   : '<b style="color:#d98a1f">PARTIAL</b>';
+      let s = '\u03C6 = (2\u03C0/\u03BB) \u00D7 ' + rt3Mlabel[m] + ' = ' + rt3Pi[m] + ' = ' + phiFull + '\u00B0';
+      if (phiFull >= 360) s += ' \u2261 ' + phiRed + '\u00B0';
+      ft.innerHTML = s + '  \u2192  ' + tag;
+    }
+    const bn = document.getElementById('rt3-banner');
+    if (bn) {
+      if      (cls === 'same') { bn.textContent = '\u2726 \u0394L = ' + rt3Mlabel[m] + ' = n\u03BB \u2192 \u03C6 \u2261 0\u00B0 \u2192 CONSTRUCTIVE';       bn.className = 'banner b'; }
+      else if (cls === 'opp')  { bn.textContent = '\u2715 \u0394L = ' + rt3Mlabel[m] + ' = (n+\u00BD)\u03BB \u2192 \u03C6 \u2261 180\u00B0 \u2192 DESTRUCTIVE'; bn.className = 'banner d'; }
+      else                     { bn.textContent = '\u25D0 \u0394L = ' + rt3Mlabel[m] + ' \u2192 \u03C6 \u2261 ' + phiRed + '\u00B0 \u2192 PARTIAL';   bn.className = 'banner p'; }
+    }
+    const rl = document.getElementById('rt3-Rlabel');
+    if (rl) {
+      if      (cls === 'same') { rl.textContent = 'waves add \u2192 BIG';     rl.setAttribute('fill', '#1f9d63'); }
+      else if (cls === 'opp')  { rl.textContent = 'waves cancel \u2192 FLAT'; rl.setAttribute('fill', '#d11'); }
+      else                     { rl.textContent = 'waves partly add';    rl.setAttribute('fill', '#d98a1f'); }
+    }
+    rt3Render();
+  }
+
+  function rt3Move(v) { rt3T = parseFloat(v); rt3Render(); }
+
+  rt2Draw();
+  rt3Set(0.5);
+  rt1DrawBlank();
+</script>
+
+<!-- Constructive / Destructive demo script (unchanged) -->
+<script>
+(function(){
+  var X0 = 120, MEET = 430, XE = 708;
+  var yS1 = 70, yS2 = 190, yMid = 130;
+  var AMP = 24, LAM = 96;
+  var ciPhase = 0, ciT = 0, ciRAF = null, ciReveal = 0;
+
+  function ciClamp(x){ return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function ciApplyReveal(){
+    var r = ciReveal;
+    var bg = document.getElementById('ci-bg');       if(bg) bg.style.opacity = ciClamp(r / 0.06);
+    var bt = document.getElementById('ci-selector'); if(bt) bt.style.opacity = ciClamp((r - 0.04) / 0.08);
+    var gL = document.getElementById('ci-g-labels'); if(gL) gL.style.opacity = ciClamp((r - 0.12) / 0.16);
+    var gI = document.getElementById('ci-g-input');  if(gI) gI.style.opacity = ciClamp((r - 0.28) / 0.22);
+    var gM = document.getElementById('ci-g-meet');   if(gM) gM.style.opacity = ciClamp((r - 0.50) / 0.15);
+    var gR = document.getElementById('ci-g-res');    if(gR) gR.style.opacity = ciClamp((r - 0.62) / 0.20);
+    var bn = document.getElementById('ci-banner');   if(bn) bn.style.opacity = ciClamp((r - 0.82) / 0.18);
+    var s1 = document.getElementById('ci-step-1'); if(s1) s1.style.opacity = ciClamp((r - 0.10) / 0.14);
+    var s2 = document.getElementById('ci-step-2'); if(s2) s2.style.opacity = ciClamp((r - 0.28) / 0.16);
+    var s3 = document.getElementById('ci-step-3'); if(s3) s3.style.opacity = ciClamp((r - 0.48) / 0.16);
+    var s4 = document.getElementById('ci-step-4'); if(s4) s4.style.opacity = ciClamp((r - 0.64) / 0.18);
+  }
+
+  function inputPath(baseY, phDeg){
+    var k = 2*Math.PI/LAM, p = phDeg*Math.PI/180, d = '';
+    for(var x=X0; x<=MEET; x++){
+      var y = baseY - AMP*Math.sin(k*(x-X0) - ciT - p);
+      d += (x===X0?'M':'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    }
+    return d;
+  }
+  function rightComp(phDeg){
+    var k = 2*Math.PI/LAM, p = phDeg*Math.PI/180, d = '';
+    for(var x=MEET; x<=XE; x++){
+      var y = yMid - AMP*Math.sin(k*(x-X0) - ciT - p);
+      d += (x===MEET?'M':'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    }
+    return d;
+  }
+  function rightRes(){
+    var k = 2*Math.PI/LAM, p = ciPhase*Math.PI/180, d = '';
+    for(var x=MEET; x<=XE; x++){
+      var s = Math.sin(k*(x-X0) - ciT) + Math.sin(k*(x-X0) - ciT - p);
+      var y = yMid - AMP*s;
+      d += (x===MEET?'M':'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    }
+    return d;
+  }
+  function ciDraw(){
+    var w1 = document.getElementById('ci-w1'); if(w1) w1.setAttribute('d', inputPath(yS1, 0));
+    var w2 = document.getElementById('ci-w2'); if(w2) w2.setAttribute('d', inputPath(yS2, ciPhase));
+    var o1 = document.getElementById('ci-o1'); if(o1) o1.setAttribute('d', rightComp(0));
+    var o2 = document.getElementById('ci-o2'); if(o2) o2.setAttribute('d', rightComp(ciPhase));
+    var rr = document.getElementById('ci-res'); if(rr) rr.setAttribute('d', rightRes());
+  }
+  function ciStatus(){
+    var p = ((ciPhase % 360) + 360) % 360;
+    var bn = document.getElementById('ci-banner');
+    var rl = document.getElementById('ci-reslbl');
+    var res = document.getElementById('ci-res');
+    if(p === 0){
+      if(bn){ bn.className='banner b'; bn.innerHTML='\u26A1 In phase \u2192 crest meets crest \u2192 waves ADD \u2192 CONSTRUCTIVE'; }
+      if(rl){ rl.textContent='wave add \u2192 BIG'; rl.setAttribute('fill','#1f9d63'); }
+      if(res) res.setAttribute('stroke','#1f9d63');
+    } else if(p === 180){
+      if(bn){ bn.className='banner d'; bn.innerHTML='\u2715 Out of phase \u2192 crest meets trough \u2192 waves CANCEL \u2192 DESTRUCTIVE'; }
+      if(rl){ rl.textContent='waves cancel \u2192 FLAT'; rl.setAttribute('fill','#d11'); }
+      if(res) res.setAttribute('stroke','#d11');
+    } else {
+      if(bn){ bn.className='banner p'; bn.innerHTML='\u25D0 \u03C6 = ' + p + '\u00B0 \u2192 waves partly add \u2192 PARTIAL'; }
+      if(rl){ rl.textContent='resultant \u2192 medium'; rl.setAttribute('fill','#d98a1f'); }
+      if(res) res.setAttribute('stroke','#d98a1f');
+    }
+    var cb = document.getElementById('ci-con'); if(cb) cb.classList.toggle('on', p === 0);
+    var db = document.getElementById('ci-des'); if(db) db.classList.toggle('on', p === 180);
+    var showComp = (p !== 0) ? 0.6 : 0;
+    var o1 = document.getElementById('ci-o1'); if(o1) o1.setAttribute('opacity', showComp);
+    var o2 = document.getElementById('ci-o2'); if(o2) o2.setAttribute('opacity', showComp);
+  }
+
+  window.ciMode  = function(deg){ ciPhase = deg; ciReveal = 1; var sl = document.getElementById('ci-phase'); if(sl) sl.value = 360; ciStatus(); ciApplyReveal(); ciDraw(); };
+  window.ciSlide = function(v){ ciReveal = parseFloat(v) / 360; ciApplyReveal(); };
+
+  function loop(){
+    var host = document.getElementById('pc-sim-clock');
+    if(host && host.style.display !== 'none'){ ciT += 0.025; ciDraw(); }
+    ciRAF = requestAnimationFrame(loop);
+  }
+
+  ciStatus();
+  ciDraw();
+  var ciSl0 = document.getElementById('ci-phase'); if(ciSl0) ciSl0.value = 0;
+  ciReveal = 0;
+  ciApplyReveal();
+  loop();
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════
+     SIMULATION 2 SCRIPTS (now inline-toggled, same panel-card)
+══════════════════════════════════════════════ -->
+<script>
+// Toggle between Sim1 and Sim2 inside the same panel-card
+let sim2Initialized = false;
+let sim2Active = false;
+
+function toggleSim2() {
+  const s1 = document.getElementById('sim1-wrap');
+  const s2 = document.getElementById('sim2-panel');
+  const slideBar1 = document.getElementById('ci-slide-bar');
+  const slideBar2 = document.getElementById('rt1-slide-bar');
+  const btn = document.getElementById('sim2-toggle-btn');
+  sim2Active = !sim2Active;
+
+  if (sim2Active) {
+    s1.style.display = 'none';
+    s2.style.display = 'block';
+    if (slideBar1) slideBar1.style.display = 'none';
+    if (slideBar2) slideBar2.style.display = 'none';
+    btn.classList.add('alt');
+    if (!sim2Initialized) { sim2Init(); sim2Initialized = true; }
+    else { drawStruct(); }
+  } else {
+    s1.style.display = 'block';
+    s2.style.display = 'none';
+    if (slideBar1) slideBar1.style.display = 'flex';
+    // restore rt1 slide bar only if relevant view/tab is active
+    if (slideBar2) slideBar2.style.display = (typeof pcSimView !== 'undefined' && document.getElementById('pc-sim-wave').style.display !== 'none' && rtCurrent === 0) ? 'flex' : 'none';
+    btn.classList.remove('alt');
+  }
+}
+
+// ── Sim2 Logic (from simulation 2, self-contained) ──
+const FDATA = [];
+let PY = 146;
+let GI = 1;
+let tipT;
+let SL = 1, SDist = 1, SD = 1;
+let curPx = 465;
+let curScx = 580;
+
+let scaleSpans = {}, typeSpans = {}, scaleMode = 'delta', scaleEligible = {};
+
+function typesetScale(host) {
+  if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise([host]); }
+  else { setTimeout(() => typesetScale(host), 300); }
+}
+
+function buildScaleLabels() {
+  const host = document.getElementById('struct-scale');
+  if (!host) return;
+  host.innerHTML = ''; scaleSpans = {}; typeSpans = {};
+  for (let hh = -12; hh <= 12; hh++) {
+    let tex;
+    if (hh === 0) tex = '0';
+    else if (hh % 2 === 0) { const k = Math.abs(hh) / 2; tex = (k === 1 ? '\\lambda' : k + '\\lambda'); }
+    else { const num = Math.abs(hh); tex = '\\tfrac{' + (num === 1 ? '' : num) + '\\lambda}{2}'; }
+    const col = (hh % 2 === 0) ? '#b91c1c' : '#000000';
+    const sp = document.createElement('span');
+    sp.style.cssText = 'position:absolute;transform:translateY(-50%);font-size:11px;color:' + col + ';white-space:nowrap;line-height:1;display:none;';
+    sp.innerHTML = '\\(' + tex + '\\)';
+    host.appendChild(sp); scaleSpans[hh] = sp;
+    const tsp = document.createElement('span');
+    tsp.style.cssText = 'position:absolute;transform:translateY(-50%);font-size:9px;font-weight:600;color:' + col + ';white-space:nowrap;line-height:1;display:none;font-family:DM Sans,sans-serif;';
+    tsp.textContent = (hh === 0) ? 'Maxima (central)' : ((hh % 2 === 0) ? 'Maxima' : 'Minima');
+    host.appendChild(tsp); typeSpans[hh] = tsp;
+  }
+  typesetScale(host);
+}
+
+function applyScaleMode() {
+  for (const hh in scaleSpans) {
+    const elig = scaleEligible[hh];
+    scaleSpans[hh].style.display = (elig && scaleMode === 'delta') ? 'block' : 'none';
+    typeSpans[hh].style.display = (elig && scaleMode === 'type') ? 'block' : 'none';
+  }
+}
+
+function positionScaleLabels(scx, scw, scy, sch, beta, cy) {
+  if (!scaleSpans[0]) return;
+  const lx = (scx + scw + 6) / 680 * 100;
+  for (const hh in scaleSpans) {
+    const sp = scaleSpans[hh], tsp = typeSpans[hh];
+    const fy = cy + (+hh / 2) * beta;
+    const top = (fy / 420 * 100) + '%';
+    const inRange = !(fy < scy + 7 || fy > scy + sch - 7);
+    scaleEligible[hh] = inRange;
+    if (inRange) {
+      sp.style.left = lx + '%'; sp.style.top = top;
+      tsp.style.left = lx + '%'; tsp.style.top = top;
+    }
+  }
+  applyScaleMode();
+}
+
+function drawStruct() {
+  const cvs = document.getElementById('cvs-struct');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  const W = 680, H = 420;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#c6f0ce'; ctx.fillRect(0, 0, W, H);
+  FDATA.length = 0;
+
+  const slx = 110;
+  const S1y = H / 2 - 40 * SD;
+  const S2y = H / 2 + 40 * SD;
+  const scx = Math.round(SDist >= 1 ? Math.min(598, 580 + (SDist - 1) * 40) : 580 - (1 - SDist) * 120);
+  const scw = 35;
+  const scy = 10;
+  const sch = H - 60;
+  const beta = 32 * SL * SDist / SD;
+  const cy = H / 2;
+  const Py = PY;
+  const gap = 15;
+  const Px = scx - gap;
+  curPx = Px; curScx = scx;
+  const ax = scx + scw + 40;
+
+  ctx.fillStyle = '#c6f0ce'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#000000'; ctx.fillRect(scx, scy, scw, sch);
+  for (let y = scy; y < scy + sch; y++) {
+    const c = Math.cos(Math.PI * (y - cy) / beta);
+    const I = c * c * GI;
+    const r = Math.round(255 * Math.pow(I, 1.2));
+    const g = Math.round(205 * Math.pow(I, 1.5));
+    const b = Math.round(30 * Math.pow(I, 2.6));
+    ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+    ctx.fillRect(scx, y, scw, 1);
+  }
+  for (let m = -6; m <= 6; m++) {
+    const yc = cy + m * beta;
+    if (yc < scy || yc > scy + sch) continue;
+    FDATA.push({ m: -m, type: 'bright', y0: yc - beta / 4, y1: yc + beta / 4, x0: scx, x1: scx + scw });
+  }
+  for (let m = -6; m <= 6; m++) {
+    const yc = cy + (m + 0.5) * beta;
+    if (yc < scy || yc > scy + sch) continue;
+    FDATA.push({ m: -m, type: 'dark', y0: yc - beta / 4, y1: yc + beta / 4, x0: scx, x1: scx + scw });
+  }
+
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(scx, scy, scw, sch);
+  ctx.strokeStyle = '#003366'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(slx, scy); ctx.lineTo(slx, S1y - 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(slx, S1y + 5); ctx.lineTo(slx, S2y - 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(slx, S2y + 5); ctx.lineTo(slx, scy + sch); ctx.stroke();
+  ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(slx, S1y, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#8b5cf6'; ctx.beginPath(); ctx.arc(slx, S2y, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.font = 'bold 14px DM Sans,Arial'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#2563eb'; ctx.fillText('S₁', slx + 12, S1y - 5);
+  ctx.fillStyle = '#8b5cf6'; ctx.fillText('S₂', slx + 12, S2y + 15);
+  ctx.strokeStyle = '#cc0000'; ctx.lineWidth = 2;
+  const dbx = slx - 30;
+  ctx.beginPath(); ctx.moveTo(dbx, S1y); ctx.lineTo(dbx, S2y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(dbx - 5, S1y); ctx.lineTo(dbx + 5, S1y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(dbx - 5, S2y); ctx.lineTo(dbx + 5, S2y); ctx.stroke();
+  ctx.fillStyle = '#cc0000'; ctx.font = 'bold 16px DM Sans,Arial'; ctx.textAlign = 'right';
+  ctx.fillText('d', dbx - 8, (S1y + S2y) / 2 + 6);
+  ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(slx, cy); ctx.lineTo(scx, cy); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#6b7280'; ctx.font = 'italic 11px DM Sans,Arial'; ctx.textAlign = 'center';
+  ctx.fillText('central axis  (m = 0, central max)', (slx + scx) / 2, cy - 6);
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(slx, S1y); ctx.lineTo(Px, Py); ctx.stroke();
+  ctx.fillStyle = '#2563eb'; ctx.font = 'italic bold 15px serif'; ctx.textAlign = 'center';
+  ctx.fillText('r₁', (slx + Px) / 2 - 20, (S1y + Py) / 2 - 10);
+  ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(slx, S2y); ctx.lineTo(Px, Py); ctx.stroke();
+  ctx.fillStyle = '#8b5cf6'; ctx.font = 'italic bold 15px serif'; ctx.textAlign = 'center';
+  ctx.fillText('r₂', (slx + Px) / 2 + 20, (S2y + Py) / 2 + 20);
+  ctx.strokeStyle = '#003366'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(Px, scy); ctx.lineTo(Px, scy + sch); ctx.stroke();
+  ctx.strokeStyle = '#cc0000'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(Px, Py); ctx.lineTo(ax, Py); ctx.stroke();
+  ctx.beginPath(); ctx.arc(Px, Py, 9, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.strokeStyle = '#cc0000'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(Px, Py, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#cc0000'; ctx.fill();
+  ctx.strokeStyle = '#cc0000'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(Px, Py - 18); ctx.lineTo(Px, Py - 11); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(Px - 4, Py - 14); ctx.lineTo(Px, Py - 19); ctx.lineTo(Px + 4, Py - 14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(Px, Py + 18); ctx.lineTo(Px, Py + 11); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(Px - 4, Py + 14); ctx.lineTo(Px, Py + 19); ctx.lineTo(Px + 4, Py + 14); ctx.stroke();
+  ctx.strokeStyle = '#cc0000'; ctx.lineWidth = 2;
+  const ybx = ax; const up = Py < cy;
+  ctx.beginPath(); ctx.moveTo(ybx, Py); ctx.lineTo(ybx, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ybx - 4, Py + (up ? 6 : -6)); ctx.lineTo(ybx, Py); ctx.lineTo(ybx + 4, Py + (up ? 6 : -6)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ybx - 4, cy + (up ? -6 : 6)); ctx.lineTo(ybx, cy); ctx.lineTo(ybx + 4, cy + (up ? -6 : 6)); ctx.stroke();
+  ctx.fillStyle = '#cc0000'; ctx.font = 'italic bold 15px serif'; ctx.textAlign = 'left';
+  ctx.fillText('y', ybx + 8, (cy + Py) / 2 + 5);
+  ctx.fillStyle = '#cc0000'; ctx.font = 'bold 16px DM Sans,Arial'; ctx.textAlign = 'left';
+  ctx.fillText('P', ax + 7, Py - 5);
+  ctx.lineWidth = 1;
+  for (let hh = -12; hh <= 12; hh++) {
+    const fy = cy + (hh / 2) * beta;
+    if (fy < scy + 7 || fy > scy + sch - 7) continue;
+    ctx.strokeStyle = (hh % 2 === 0) ? '#b91c1c' : '#000000';
+    ctx.beginPath(); ctx.moveTo(scx + scw, fy); ctx.lineTo(scx + scw + 4, fy); ctx.stroke();
+  }
+  positionScaleLabels(scx, scw, scy, sch, beta, cy);
+  const darry = scy + sch + 25;
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(slx, darry); ctx.lineTo(scx, darry); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(slx, darry); ctx.lineTo(slx + 10, darry - 5); ctx.moveTo(slx, darry); ctx.lineTo(slx + 10, darry + 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(scx, darry); ctx.lineTo(scx - 10, darry - 5); ctx.moveTo(scx, darry); ctx.lineTo(scx - 10, darry + 5); ctx.stroke();
+  ctx.fillStyle = '#333'; ctx.font = 'bold 16px DM Sans,Arial'; ctx.textAlign = 'center';
+  ctx.fillText('B', slx, darry + 20);
+  ctx.fillText('C', scx, darry + 20);
+  ctx.fillText('D', (slx + scx) / 2, darry - 10);
+  ctx.fillStyle = '#cc0000'; ctx.font = '12px DM Sans,Arial'; ctx.textAlign = 'center';
+  ctx.fillText('Incident', 40, H - 40);
+  ctx.fillText('wave', 40, H - 25);
+  ctx.strokeStyle = 'rgba(204,0,0,0.3)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath(); ctx.moveTo(20 + i * 15, scy); ctx.lineTo(20 + i * 15, scy + sch); ctx.stroke();
+  }
+  const hintX = scx + scw / 2 - 5, hintY = H - 26;
+  ctx.textAlign = 'center';
+  ctx.font = '15px sans-serif';
+  ctx.fillText('👆', hintX, hintY);
+  ctx.fillStyle = '#dc2626'; ctx.font = 'bold 7px DM Sans,Arial'; ctx.textAlign = 'left';
+  ctx.fillText('Click on fringes', hintX + 10, hintY - 3);
+}
+
+function structClick(evt) {
+  if (pMoved) { pMoved = false; return; }
+  const c = document.getElementById('cvs-struct');
+  const rect = c.getBoundingClientRect();
+  const mx = (evt.clientX - rect.left) * (c.width / rect.width);
+  const my = (evt.clientY - rect.top) * (c.height / rect.height);
+  const tip = document.getElementById('struct-tip');
+  for (const f of FDATA) {
+    if (mx >= f.x0 && mx <= f.x1 && my >= f.y0 && my <= f.y1) {
+      if (f.type === 'bright') {
+        tip.innerHTML = `<span style="display:inline-block;width:12px;height:12px;background:#ffd700;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid #000"></span><strong>Maxima &mdash; m = ${f.m}</strong><br><span style="color:#92400e">&Delta;L = m&lambda; = ${f.m}&lambda; &nbsp;|&nbsp; Constructive</span>`;
+        tip.style.background = '#fefce8'; tip.style.border = '1.5px solid #fde047'; tip.style.color = '#92400e';
+      } else {
+        const num = 1 - 2 * f.m;
+        const numPart = (num === 1) ? '' : num;
+        const half = '<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:0.85em;vertical-align:middle;"><span style="border-bottom:1px solid currentColor;padding:0 2px;">1</span><span>2</span></span>';
+        const lamFrac = '<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:0.85em;vertical-align:middle;"><span style="border-bottom:1px solid currentColor;padding:0 2px;">' + numPart + '&lambda;</span><span>2</span></span>';
+        tip.innerHTML = `<span style="display:inline-block;width:12px;height:12px;background:#000;border-radius:50%;margin-right:6px;vertical-align:middle;"></span><strong>Minima &mdash; m = ${f.m}</strong><br><span style="color:#374151">&Delta;L = (m+${half})&lambda; = ${lamFrac} &nbsp;|&nbsp; Destructive Interference</span>`;
+        tip.style.background = '#f1f5f9'; tip.style.border = '1.5px solid #94a3b8'; tip.style.color = '#374151';
+      }
+      tip.style.display = 'block'; clearTimeout(tipT); tipT = setTimeout(() => { tip.style.display = 'none'; }, 2500); return;
+    }
+  }
+}
+
+let pDrag = false, pMoved = false, dDrag = false;
+
+function getCvsS2() { return document.getElementById('cvs-struct'); }
+
+function pPos2(clientX, clientY) {
+  const c = getCvsS2();
+  const r = c.getBoundingClientRect();
+  return { x: (clientX - r.left) * (c.width / r.width), y: (clientY - r.top) * (c.height / r.height) };
+}
+function pHit2(p) { return Math.hypot(p.x - curPx, p.y - PY) < 18; }
+function dHit2(p) { return Math.abs(p.x - 80) < 22 && Math.abs(p.y - 210) < 115; }
+function startDrag2(p) {
+  if (pHit2(p)) { pDrag = true; pMoved = false; return true; }
+  if (dHit2(p)) { dDrag = true; return true; }
+  return false;
+}
+function moveDrag2(p) {
+  if (pDrag) { PY = Math.max(22, Math.min(358, p.y)); pMoved = true; drawStruct(); return true; }
+  if (dDrag) { SD = Math.max(0.6, Math.min(1.6, Math.abs(p.y - 210) / 40)); pMoved = true; drawStruct(); return true; }
+  return false;
+}
+function endDrag2() { pDrag = false; dDrag = false; }
+
+document.addEventListener('mousedown', e => {
+  if (!sim2Active) return;
+  const c = getCvsS2();
+  if (!c || e.target !== c) return;
+  if (startDrag2(pPos2(e.clientX, e.clientY))) e.preventDefault();
+});
+document.addEventListener('mousemove', e => {
+  if (!sim2Active) return;
+  const c = getCvsS2();
+  if (!c) return;
+  const p = pPos2(e.clientX, e.clientY);
+  if (moveDrag2(p)) return;
+  if (e.target === c) c.style.cursor = (pHit2(p) || dHit2(p)) ? 'grab' : 'pointer';
+});
+window.addEventListener('mouseup', endDrag2);
+document.addEventListener('touchstart', e => {
+  if (!sim2Active) return;
+  const c = getCvsS2();
+  if (!c || e.target !== c) return;
+  const t = e.touches[0];
+  if (startDrag2(pPos2(t.clientX, t.clientY))) e.preventDefault();
+}, { passive: false });
+document.addEventListener('touchmove', e => {
+  if (!sim2Active) return;
+  const c = getCvsS2();
+  if (!c) return;
+  const t = e.touches[0];
+  if (moveDrag2(pPos2(t.clientX, t.clientY))) e.preventDefault();
+}, { passive: false });
+window.addEventListener('touchend', endDrag2);
+
+function upGeom() {
+  SL = +document.getElementById('sl-lam').value;
+  scaleMode = (SL < 1.1) ? 'delta' : 'type';
+  const slLam = document.getElementById('sl-lam');
+  if (slLam) {
+    const min = parseFloat(slLam.min) || 0, max = parseFloat(slLam.max) || 100, v = parseFloat(slLam.value);
+    const pct = ((v - min) / (max - min)) * 100;
+    slLam.style.background = 'linear-gradient(to right,#1a56c4 0%,#1a56c4 ' + pct + '%,#f0f0f0 ' + pct + '%,#f0f0f0 100%)';
+  }
+  drawStruct();
+}
+
+function sim2Init() {
+  buildScaleLabels();
+  drawStruct();
+  upGeom();
+}
+
+// Load MathJax for Sim2 labels
+(function() {
+  if (!window.MathJax) {
+    window.MathJax = { tex: { inlineMath: [['\\(','\\)'],['$','$']] }, svg: { fontCache: 'global' } };
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js';
+    document.head.appendChild(s);
+  }
+})();
+</script>
+
+<script>
+/* ── Nav image upload helpers ── */
+function triggerUpload(imgId) {
+  document.getElementById('file-' + imgId).click();
+}
+function loadNavImage(input, imgId, phId) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = document.getElementById(imgId);
+    const ph  = document.getElementById(phId);
+    img.src = e.target.result; img.style.display = 'block'; ph.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+</script>
+</body>
+</html>

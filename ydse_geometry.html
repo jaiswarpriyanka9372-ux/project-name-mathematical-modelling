@@ -1,0 +1,2758 @@
+
+<!DOCTYPE html>
+<html lang="en" style="scroll-padding-top: 125px;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YDSE — Geometric</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8eefa;--text:#1a1a1a;--accent:#2563eb;--accent2:#7c3aed;
+  --green:#16a34a;--amber:#d97706;--red:#dc2626;
+  --muted:#374151;--border:#e5e7eb;--card:#ffffff;
+  --lb:#eff6ff;--lp:#f5f3ff;--lg:#f0fdf4;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+/* ── NEW TOP NAV (card style with image upload + labels inside) ── */
+  nav { display: none !important; }
+
+  .nav-wrapper {
+    width: 100%; position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 4px solid #2563eb;
+    box-shadow: 0 6px 24px rgba(37,99,235,0.13);
+  }
+  .nav-container {
+    max-width: 1200px; margin: 0 auto;
+    padding: 10px 2cm;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .nav-arrow-btn {
+    background: #2563eb; color: #fff; border: none;
+    width: 36px; height: 36px; border-radius: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: all 0.3s ease; flex-shrink: 0;
+    text-decoration: none; box-shadow: 0 2px 8px rgba(37,99,235,0.18);
+  }
+  .nav-arrow-btn:hover { background: #1e40af; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(37,99,235,0.3); }
+  .nav-tabs-list {
+    display: flex; align-items: center; gap: 10px; list-style: none;
+    flex-grow: 1; overflow-x: auto; padding: 0; margin: 0;
+  }
+  .nav-tabs-list::-webkit-scrollbar { display: none; }
+  .nav-tabs-list { -ms-overflow-style: none; scrollbar-width: none; }
+  .nav-tabs-list a { text-decoration: none; color: inherit; flex: 1; min-width: 160px; }
+  .nav-tab-card {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 6px 8px; border-radius: 16px; cursor: pointer;
+    background: transparent; border: 4px solid transparent;
+    transition: all 0.3s ease; text-align: center;
+  }
+  .nav-tab-card:hover { background: #f1f5f9; transform: translateY(-3px); box-shadow: 0 4px 14px rgba(0,0,0,0.07); }
+  .nav-tab-card.active { background: #fff; border-color: #2563eb; box-shadow: 0 8px 22px rgba(37,99,235,0.13); }
+  .nav-tab-card.active .tab-card-label { color: #2563eb; font-weight: 800; }
+  .tab-img-box {
+    width: 100%; height: 90px; background: #e2e8f0; border-radius: 0;
+    margin-bottom: 0; overflow: hidden; display: flex; align-items: center;
+    justify-content: center; position: relative;
+  }
+  .tab-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
+  .tab-img-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; width: 100%; height: 100%; color: #94a3b8; font-size: 11px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; letter-spacing: 0.5px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .tab-img-placeholder:hover { background: #d1d9e6; color: #475569; }
+  .tab-img-placeholder svg { width: 28px; height: 28px; opacity: 0.55; }
+  .tab-card-label {
+    position: absolute;
+    bottom: 4px; left: 4px;
+    font-size: 11px; font-weight: 700; color: #fff;
+    background: rgba(37, 99, 235, 0.85);
+    padding: 2px 8px; border-radius: 4px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 2;
+    pointer-events: none;
+    letter-spacing: 0.3px;
+  }
+  .nav-tab-card.active .tab-card-label {
+    background: rgba(37, 99, 235, 0.95);
+    color: #fff;
+  }
+  @media (max-width: 768px) {
+    .nav-container { padding: 10px 4%; }
+    .nav-tabs-list a { min-width: 150px; }
+    .tab-img-box { height: 75px; }
+  }
+
+.progress-strip { height: 3px; background: #e6e7ef; position: fixed; top: 118px; left: 0; right: 0; z-index: 199; }
+.progress-fill { height: 100%; background: #2f56e6; transition: width 0.35s ease; }
+
+.page{display:none;min-height:100vh;padding-top:110px;}
+.page.active{display:flex;}
+.lp{width:44%;min-width:260px;background:#e8eefa;border-right:1px solid var(--border);overflow-y:auto;padding:2rem 1.6rem 2rem;}
+.drag-div{width:6px;background:var(--border);cursor:col-resize;flex-shrink:0;transition:background 0.2s;position:relative;user-select:none;}
+.drag-div:hover,.drag-div.dragging{background:var(--accent);}
+.drag-div::after{content:'\22ee\22ee';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--muted);font-size:0.7rem;letter-spacing:-2px;}
+.rp{flex:1;background:var(--bg);overflow-y:auto;padding:1cm 0.2rem 0.2rem;display:flex;flex-direction:column;align-items:center;gap:0.5rem;}
+.pg-label{font-size:2.2rem;font-weight:800;color:#7f1d1d;margin-bottom:0.6rem;font-family:'DM Sans',sans-serif;letter-spacing:-0.02em;}
+.pg-title{font-family:'DM Sans',sans-serif;font-size:1.6rem;font-weight:700;line-height:1.1;margin-bottom:0.4rem;color:#1d4ed8;letter-spacing:-0.03em;}
+.pg-sub{font-size:0.85rem;color:#1a1a1a;margin-bottom:0.6rem;font-weight:400;line-height:1.55;}
+.sec{font-family:'Playfair Display',serif;font-size:0.9rem;font-weight:700;margin:0.6rem 0 0.2rem;color:var(--text);}
+p{font-size:0.85rem;line-height:2.2;color:#1a1a1a;margin-bottom:0.8rem;}
+.hb{background:var(--lb);border-left:3px solid var(--accent);padding:0.8rem 1rem;border-radius:0 7px 7px 0;margin:0.8rem 0;}
+.hb p{margin:0;font-size:0.85rem;}
+.mb{background:#f8f9ff;border:1px solid #ddd6fe;padding:0.4rem 0.8rem;border-radius:7px;margin:0.8rem 0;font-family:'DM Mono',monospace;font-size:0.8rem;text-align:center;line-height:1.6;}
+.sl{list-style:none;counter-reset:sc;margin:0.4rem 0;}
+.sl li{counter-increment:sc;padding:0.8rem 0.5rem 0.8rem 2.4rem;position:relative;margin-bottom:0;font-size:0.85rem;color:#1a1a1a;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;min-height:2.8rem;}
+.sl li::before{content:counter(sc);position:absolute;left:0.2rem;top:50%;transform:translateY(-50%);width:1.4rem;height:1.4rem;background:#2563eb;color:white;border-radius:50%;display:grid;place-items:center;font-size:0.75rem;font-weight:700;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:0 0 0.9rem;width:100%;box-shadow:0 1px 5px rgba(0,0,0,0.04);overflow:hidden;}
+canvas{display:block;max-width:100%;cursor:default;}
+
+/* ── Top bar on canvas card ── */
+.canvas-topbar{
+  font-size:0.65rem;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
+  color:var(--muted);padding:0.55rem 1rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:0.5rem;
+}
+.canvas-topbar span.dot{width:6px;height:6px;background:var(--accent);border-radius:50%;display:inline-block;}
+
+/* ── Info bar at bottom of canvas card ── */
+#info-bar{
+  margin:0 0.9rem;
+  padding:0.65rem 1rem;
+  border-radius:8px;
+  background:var(--lb);
+  border:1.5px solid var(--accent);
+  font-family:'DM Mono',monospace;
+  font-size:0.83rem;
+  color:#1e3a8a;
+  min-height:38px;
+  display:flex;align-items:center;
+  gap:0.5rem;
+  transition:opacity 0.2s;
+}
+#info-bar.empty{
+  background:#f9fafb;border-color:var(--border);color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-size:0.78rem;
+  justify-content:center;letter-spacing:0.3px;
+}
+#info-bar strong{color:var(--accent);font-weight:700;}
+
+/* ── Build Slider ── */
+.build-wrap{
+  width:100%;padding:0.9rem 1.1rem 1rem;
+  background:var(--card);border:1px solid var(--border);border-radius:13px;
+  box-shadow:0 1px 5px rgba(0,0,0,0.04);
+}
+.build-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;}
+.build-title{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);}
+.build-step-tag{font-size:0.72rem;font-weight:600;color:var(--accent);background:var(--lb);padding:0.18rem 0.6rem;border-radius:20px;}
+.build-track{
+  position:relative;height:10px;border-radius:99px;
+  background:linear-gradient(90deg,#dbeafe,#ede9fe);
+  cursor:pointer;user-select:none;
+}
+.build-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));pointer-events:none;}
+.build-thumb{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:26px;height:26px;border-radius:50%;
+  background:white;border:3px solid var(--accent);
+  box-shadow:0 2px 8px rgba(37,99,235,0.30);
+  cursor:grab;display:flex;align-items:center;justify-content:center;
+  font-size:0.65rem;color:var(--accent);font-weight:700;
+}
+.build-thumb:active,.build-thumb.dragging{cursor:grabbing;border-color:var(--accent2);box-shadow:0 3px 14px rgba(124,58,237,0.38);}
+.build-steps-row{display:flex;justify-content:space-between;margin-top:0.45rem;padding:0 2px;}
+.build-step-dot{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;}
+.build-step-dot span:first-child{width:7px;height:7px;border-radius:50%;background:var(--border);transition:background 0.2s,transform 0.2s;}
+.build-step-dot.active span:first-child{background:var(--accent);transform:scale(1.35);}
+.build-step-dot span:last-child{font-size:0.56rem;color:var(--muted);white-space:nowrap;}
+
+/* ── Derivation Card ── */
+.deriv-card{
+  width:100%;
+  background:#ffffff;
+  border:1px solid var(--border);
+  border-radius:13px;
+  box-shadow:0 1px 5px rgba(0,0,0,0.04);
+  overflow:hidden;
+}
+.deriv-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.75rem 1rem;
+  border-bottom:1px solid var(--border);
+  background:#ffffff;
+  cursor:pointer;
+  user-select:none;
+}
+.deriv-header-left{display:flex;align-items:center;gap:0.55rem;}
+.deriv-header-icon{font-size:1rem;}
+.deriv-header-title{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--text);}
+.deriv-header-sub{font-size:0.62rem;color:var(--muted);margin-top:1px;}
+.deriv-toggle{font-size:0.7rem;color:var(--muted);transition:transform 0.3s;display:inline-block;}
+.deriv-toggle.open{transform:rotate(180deg);}
+.deriv-tabs{display:flex;border-bottom:1px solid var(--border);background:#f9fafb;}
+.deriv-tab{
+  flex:1;padding:0.6rem 0.5rem;font-size:0.68rem;font-weight:600;
+  text-align:center;cursor:pointer;border:none;background:none;
+  color:var(--muted);transition:all 0.2s;border-bottom:2.5px solid transparent;
+  letter-spacing:0.3px;
+}
+.deriv-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:#ffffff;}
+.deriv-tab:first-child{border-right:1px solid var(--border);}
+.deriv-body{padding:0;background:#ffffff;}
+.deriv-panel{display:none;padding:0.1cm;}
+.deriv-panel.active{display:block;}
+.deriv-canvas-wrap{
+  width:100%;background:#ffffff;border-radius:8px;
+  border:1px solid #e5e7eb;overflow:hidden;margin-bottom:0.8rem;
+}
+.deriv-canvas-wrap canvas{display:block;width:100%;height:auto;}
+.deriv-steps{margin:0;padding:0;list-style:none;}
+.deriv-step{
+  display:flex;gap:0.7rem;align-items:flex-start;
+  padding:0.5rem 0;border-bottom:1px solid #f3f4f6;
+}
+.deriv-step:last-child{border-bottom:none;}
+.deriv-step-num{
+  min-width:1.4rem;height:1.4rem;border-radius:50%;
+  background:var(--accent);color:white;
+  display:grid;place-items:center;font-size:0.62rem;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+.deriv-step-num.green{background:var(--green);}
+.deriv-step-text{font-size:1.05rem;line-height:1.7;color:#1a1a1a;}
+.deriv-step-text strong{color:var(--text);}
+.deriv-formula-box{
+  background:#f8f9ff;border:1px solid #ddd6fe;
+  border-radius:7px;padding:0.55rem 0.9rem;
+  font-family:'DM Mono',monospace;font-size:0.82rem;
+  text-align:center;margin:0.5rem 0;color:#1e1b4b;
+  line-height:1.75;
+}
+.deriv-approx-note{
+  background:#f0fdf4;border:1px solid #bbf7d0;
+  border-radius:7px;padding:0.3rem 0.9rem;
+  font-size:0.76rem;color:#166534;margin-top:0.2rem;line-height:1.4;
+}
+.deriv-approx-note strong{color:#15803d;}
+
+/* ── Deriv Step Buttons ── */
+.d1-step-btn{
+  flex:1;text-align:center;padding:0.22rem 0;border-radius:6px;
+  font-size:0.72rem;font-weight:700;cursor:pointer;
+  background:#f3f4f6;color:var(--muted);border:1.5px solid transparent;
+  transition:all 0.18s;user-select:none;
+}
+.d1-step-btn:hover{background:var(--lb);color:var(--accent);}
+.d1-step-btn.active{background:var(--lb);color:var(--accent);border-color:var(--accent);}
+
+#d1-stage-row, #d2-stage-row { display: none !important; }
+
+@media(max-width:768px){
+  .page.active{flex-direction:column;}
+  .lp{width:100%;border-right:none;border-bottom:1px solid var(--border);}
+  .drag-div{display:none;}
+}
+
+/* ── EMAIL / PROFILE CARD ── */
+.email-card {
+  position: fixed;
+  top: 130px;
+  right: 20px;
+  width: 220px;
+  background: #fff;
+  border: 2px solid #2563eb;
+  border-radius: 12px;
+  padding: 14px;
+  z-index: 150;
+  box-shadow: 0 4px 20px rgba(37,99,235,0.15);
+  font-family: 'DM Sans', sans-serif;
+}
+.email-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.email-card-avatar {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.email-card-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.email-card-avatar-placeholder {
+  font-size: 9px; color: #94a3b8; text-align: center;
+  font-weight: 600;
+}
+.email-card-info h4 {
+  font-size: 13px; font-weight: 700; color: #1e293b; margin: 0;
+}
+.email-card-info p {
+  font-size: 11px; color: #64748b; margin: 2px 0 0;
+}
+.email-card-body {
+  font-size: 12px; color: #334155; line-height: 1.6;
+}
+.email-card-body textarea {
+  width: 100%; min-height: 60px;
+  border: 1px solid #e2e8f0; border-radius: 6px;
+  padding: 6px; font-size: 11px; font-family: 'DM Sans', sans-serif;
+  resize: vertical; outline: none;
+}
+.email-card-body textarea:focus { border-color: #2563eb; }
+.email-card-markdown {
+  margin-top: 8px; padding: 8px;
+  background: #f8fafc; border-radius: 6px;
+  font-size: 11px; color: #475569; line-height: 1.5;
+  min-height: 40px;
+}
+.email-card-markdown:empty::before {
+  content: "Markdown preview will appear here...";
+  color: #94a3b8; font-style: italic;
+}
+.email-card-toggle {
+  position: fixed;
+  top: 132px;
+  right: 24px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: #2563eb; color: #fff;
+  border: none; cursor: pointer;
+  z-index: 151;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+  transition: all 0.2s ease;
+}
+.email-card-toggle:hover { background: #1e40af; transform: scale(1.1); }
+.email-card.hidden { display: none; }
+@media (max-width: 768px) {
+  .email-card { width: 180px; right: 10px; top: 125px; }
+  .email-card-toggle { top: 127px; right: 14px; }
+}
+</style>
+
+
+<base target="_blank">
+</head>
+<body>
+<!-- ═══ NEW TOP NAV (card style with image upload) ═══ -->
+<div class="nav-wrapper">
+  <div class="nav-container">
+    <a href="reality_yst.html" class="nav-arrow-btn" title="Previous">&#9664;</a>
+
+    <ul class="nav-tabs-list">
+      <a href="reality_yst.html">
+  <li class="nav-tab-card">
+    <div class="tab-img-box" onclick="triggerUpload('img-reality');event.preventDefault();event.stopPropagation();" title="Click to add image">
+      <img id="img-reality" src="reality_yst.png" alt="" style="display:block;">
+      <div class="tab-img-placeholder" id="ph-reality" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        Add Image
+      </div>
+      <div class="tab-card-label">Reality</div>
+    </div>
+  </li>
+</a>
+
+      <a href="ydse_geometry.html">
+        <li class="nav-tab-card active">
+        <div class="tab-img-box">
+      <img id="img-geometric" src="ydse_geometry.png" alt="" style="display:block;">
+      <div class="tab-img-placeholder" id="ph-geometric" style="display:none;">
+        <svg ...>...</svg>
+        Add Image
+      </div>
+      <div class="tab-card-label">Geometric</div>
+      </div>
+        </li>
+      </a>
+
+      
+
+      <a href="algebraic_maxima.html">
+        <li class="nav-tab-card">
+          <div class="tab-img-box">
+  <img id="img-algebraic" src="algebraic.png" alt="" style="display:block;">
+  <div class="tab-img-placeholder" id="ph-algebraic" style="display:none;">
+    <svg ...>...</svg>
+    Add Image
+  </div>
+  <div class="tab-card-label">Algebraic</div>
+</div>
+        </li>
+      </a>
+    </ul>
+
+    <a href="ydse_wave_interference.html" class="nav-arrow-btn" title="Next">&#9654;</a>
+  </div>
+</div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="file-img-reality"  accept="image/*" style="display:none" onchange="loadNavImage(this,'img-reality','ph-reality')">
+<input type="file" id="file-img-geometric" accept="image/*" style="display:none" onchange="loadNavImage(this,'img-geometric','ph-geometric')">
+<input type="file" id="file-img-wave"     accept="image/*" style="display:none" onchange="loadNavImage(this,'img-wave','ph-wave')">
+<input type="file" id="file-img-algebraic" accept="image/*" style="display:none" onchange="loadNavImage(this,'img-algebraic','ph-algebraic')">
+
+
+<div class="prog-bar"><div class="prog-fill" id="prog" style="width:66%"></div></div>
+
+<div class="page active" id="page-geometry">
+  <div class="lp" id="left-geometry">
+    <div class="pg-label">Geometric</div>
+    <h1 class="pg-title">Slits, Screen & Point P</h1>
+    <ol class="sl" style="margin-top:0.5rem;">
+      <li>S₁ at (0, +d/2) — upper slit</li>
+      <li>S₂ at (0, −d/2) — lower slit</li>
+      <li>Screen at x = D &nbsp;|&nbsp; P = (D, y)</li>
+      <li>r₁ = S₁→P &nbsp;|&nbsp; r₂ = S₂→P</li>
+    </ol>
+
+    <div class="sec">D ≫ d &nbsp; (Approximate)</div>
+      <p style="font-size:0.85rem;color:#1a1a1a;line-height:1.55;">
+        D ≈ 1–2 m, d ≈ 0.1–1 mm → D/d ≈ 3000×. Rays S₁P & S₂P are nearly <em>parallel</em>.
+      </p>
+
+    <div class="mb" style="margin-top:0.5rem;">Δ = r₂ − r₁</div>
+      <p style="font-size:0.85rem;color:#1a1a1a;line-height:1.5;">
+        r₁ & r₂ have different lengths → path difference <strong>Δ</strong>.
+      </p>
+
+    <div class="mb">sin θ = ΔL / d</div>
+      <p style="font-size:0.85rem;color:#1a1a1a;line-height:1.5;">
+        ⊥ from S₁ onto S₂P → N. Triangle S₁S₂N: side d, angle θ, 90° at N.
+      </p>
+
+<div class="mb" style="background:#f0fdf4;border-color:#86efac;color:#166534;font-weight:700;">ΔL = d · sin θ</div>
+      <p style="font-size:0.85rem;color:#1a1a1a;line-height:1.5;">
+        sin θ ≈ tan θ = y/D
+      </p>
+    <div class="mb" style="background:#eff6ff;border-color:#93c5fd;color:#1e40af;font-weight:700;">∴ ΔL = yd/D</div>
+  </div>
+  <div class="drag-div" id="drag-geometry"></div>
+  <div class="rp">
+
+    <!-- ══ SIMULATION VIEW (default) ══ -->
+    <div id="view-simulation">
+
+<div class="sc" id="canvas-card" style="margin:1cm 0.2cm 0.2cm 0.2cm; position: relative;">
+        <div class="canvas-topbar" style="display:none;">
+          <span class="dot"></span>
+          Click any element &nbsp;·&nbsp; Drag P to simulate
+        </div>
+        <canvas id="cvs-geo" width="750" height="480"></canvas>
+        <!-- Blue circular button to open derivation -->
+<button onclick="showView('derivation')" style="position: absolute; right: 10px; top: 10px; width: 16px; height: 16px; background: #2563eb; border: none; border-radius: 50%; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.2); z-index: 100; transition: all 0.2s;" title="Show Explanation" onmouseover="this.style.background='#1d4ed8'; this.style.transform='scale(1.2)';" onmouseout="this.style.background='#2563eb'; this.style.transform='scale(1)';" aria-label="Derivation"></button>
+        <div id="info-bar" class="empty" style="display:none;">click any element on the diagram to learn more</div>
+      </div>
+
+      <!-- BUILD SLIDER -->
+      <div class="build-wrap" style="margin-top:0.7cm;">
+        <div class="build-label-row" style="display:none;">
+          <span class="build-title">🔨 Build the System — drag to reveal</span>
+          <span class="build-step-tag" id="build-step-tag">Start</span>
+        </div>
+        <div class="build-track" id="build-track">
+          <div class="build-fill" id="build-fill" style="width:0%"></div>
+          <div class="build-thumb" id="build-thumb" style="left:0%">▶</div>
+        </div>
+        <div class="build-steps-row" id="build-steps-row" style="display:none;"></div>
+      </div>
+
+    </div>
+
+    <!-- ══ DERIVATION VIEW (shown when navbar Derivation clicked) ══ -->
+    <div id="view-derivation" style="display:none;width:100%;">
+
+	<div class="deriv-card" style="margin:0.4cm 0.2cm 0.2cm 0.2cm;position:relative;">
+<div class="deriv-header" style="cursor:default; display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 1rem;">
+          <div class="deriv-header-left">
+            <span class="deriv-header-icon" style="display:none;">📐</span>
+            <div>
+              <div class="deriv-header-title" style="display:none;">Formula Derivation</div>
+              <div class="deriv-header-sub" style="display:none;">How the path difference formulas arise — step by step</div>
+            </div>
+          </div>
+          <!-- Back button to return to Geometric -->
+          <button onclick="showView('simulation')" style="padding: 4px 12px; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; font-size: 0.7rem; font-weight: 600; transition: all 0.2s;" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">
+            ← Back to Geometric
+          </button>
+        </div>
+        <div class="deriv-body">
+          <!-- Case toggle buttons -->
+          <div style="position:absolute;top:45px;right:10px;display:flex;gap:8px;z-index:10;">
+            <button id="toggle-case1" onclick="switchTab(1)" style="width:18px;height:18px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);cursor:pointer;transition:all 0.2s;" title="Case 1"></button>
+            <button id="toggle-case2" onclick="switchTab(2)" style="width:18px;height:18px;border-radius:50%;border:2px solid var(--accent);background:#fff;cursor:pointer;transition:all 0.2s;" title="Case 2"></button>
+          </div>
+
+          <div class="deriv-tabs" style="display:none;">
+<button class="deriv-tab active" id="tab-case1" onclick="switchTab(1)">Case 1 — Path Difference Δ = yd/D</button>
+            <button class="deriv-tab" id="tab-case2" onclick="switchTab(2)">Case 2 — Angle θ &amp; Δ = d sin θ</button>
+          </div>
+
+<!-- CASE 2 — Interactive Step-by-Step -->
+          <div class="deriv-panel" id="panel-case2">
+            <!-- Step buttons -->
+            <div style="display:none;gap:6px;align-items:center;padding:0.6rem 1rem 0.45rem;border-bottom:1px solid var(--border);background:#fafaf8;">
+              <span style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);white-space:nowrap;">Step</span>
+              <div style="display:flex;gap:3px;flex:1;">
+                <div class="d1-step-btn active" id="d2-s1" onclick="setDeriv2Step(1)" style="font-size:0.56rem;padding:0.15rem 0.2rem;">① θ</div>
+                <div class="d1-step-btn" id="d2-s2" onclick="setDeriv2Step(2)" style="font-size:0.56rem;padding:0.15rem 0.2rem;">② sinθ≈tanθ</div>
+                <div class="d1-step-btn" id="d2-s3" onclick="setDeriv2Step(3)" style="font-size:0.56rem;padding:0.15rem 0.2rem;">③ Δ=d·sinθ</div>
+                <div class="d1-step-btn" id="d2-s4" onclick="setDeriv2Step(4)" style="font-size:0.56rem;padding:0.15rem 0.2rem;">④ Δ=yd/D</div>
+              </div>
+              <span style="font-size:0.63rem;color:var(--accent2);font-weight:700;font-family:'DM Mono',monospace;white-space:nowrap;" id="d2-step-label">tan θ = y/D</span>
+            </div>
+            <!-- Canvas -->
+<div style="background:#fff;margin:0.2cm;">
+              <canvas id="cvs-deriv2" width="700" height="350" style="display:block;margin:0 auto;"></canvas>
+            </div>
+<!-- Stage drag slider -->
+            <div style="padding:0.7rem 1.1rem 0.9rem;background:#f8faff;border-top:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;">
+                <span class="build-step-tag" id="d2-stage-tag">① θ</span>
+              </div>
+              <div class="build-track" id="d2-stage-track" style="cursor:pointer;">
+                <div class="build-fill" id="d2-stage-fill" style="width:0%"></div>
+                <div class="build-thumb" id="d2-stage-thumb" style="left:0%">▶</div>
+              </div>
+<div class="build-steps-row" id="d2-stage-row"></div>
+            </div>
+            <!-- Toggle Button moved to left below incident wave area -->
+            <button id="toggle-d2-text" style="display:inline-block; margin: 10px 0 10px 0.2cm; padding: 4px 12px; background: #eff6ff; color: #1e4ed8; border: 1.2px solid #1e4ed8; border-radius: 16px; cursor: pointer; font-weight: 600; font-size: 0.6rem; font-family: 'DM Mono', monospace; transition: all 0.2s;">Show explanation</button>
+            <script>
+              document.getElementById('toggle-d2-text').addEventListener('click', function() {
+                var container = document.getElementById('d2-text-container');
+                if (container.style.display === 'none') {
+                  container.style.display = 'block';
+                  this.textContent = 'Hide explanation';
+                } else {
+                  container.style.display = 'none';
+                  this.textContent = 'Show explanation';
+                }
+              });
+            </script>
+<!-- Step explanation container (initially hidden) -->
+            <div id="d2-text-container" style="display:none;">
+              <div id="d2-explain" style="padding:0.4rem 1.1rem;background:#fafaf8;border-top:1px solid var(--border);font-size:0.85rem;line-height:1.4;color:#1a1a1a;min-height:auto;"></div>
+              <div class="deriv-approx-note">
+                ✅ <strong>Key:</strong> sin θ ≈ tan θ when θ is small (y ≪ D), valid since D ≫ d.
+              </div>
+            </div>
+          </div>
+
+<!-- CASE 1 — Interactive Simulation -->
+          <div class="deriv-panel active" id="panel-case1">
+            <!-- Step progress bar — 5 steps: Approx + 4 steps -->
+            <div style="display:none;gap:6px;align-items:center;padding:0.7rem 1rem 0.5rem;border-bottom:1px solid var(--border);background:#fafaf8;">
+              <span style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);white-space:nowrap;">Stage</span>
+              <div style="display:flex;gap:3px;flex:1;">
+                <div class="d1-step-btn active" id="d1-s0" onclick="setDerivStep(0)" title="Approximation" style="font-size:0.62rem;">D≫d</div>
+                <div class="d1-step-btn" id="d1-s1" onclick="setDerivStep(1)" title="Setup">①</div>
+                <div class="d1-step-btn" id="d1-s2" onclick="setDerivStep(2)" title="Rays">②</div>
+                <div class="d1-step-btn" id="d1-s3" onclick="setDerivStep(3)" title="Full Diagram">③</div>
+                <div class="d1-step-btn" id="d1-s4" onclick="setDerivStep(4)" title="Triangle">④</div>
+              </div>
+              <span style="font-size:0.63rem;color:var(--accent2);font-weight:700;font-family:'DM Mono',monospace;white-space:nowrap;" id="d1-step-label">D ≫ d</span>
+            </div>
+            <!-- Interactive canvas -->
+<div style="position:relative;background:#fff;margin:0.2cm;">
+              <canvas id="cvs-deriv1" width="700" height="350" style="display:block;margin:0 auto;cursor:default;"></canvas>
+            </div><!-- Live readout — static block below canvas, above explain -->
+            <div id="d1-readout" style="
+                display:none;align-items:center;gap:0.6rem;
+                padding:0.38rem 1rem;
+                background:#eff6ff;border-top:1px solid #bfdbfe;border-bottom:1px solid #bfdbfe;
+                font-family:'DM Mono',monospace;font-size:0.74rem;color:#1e3a8a;
+                white-space:nowrap;overflow-x:auto;flex-wrap:nowrap;
+              ">
+                <span>y = <strong id="d1-y-val">--</strong></span>
+                <span style="color:#cbd5e1;">|</span>
+                <span>r₁ = <strong id="d1-r1-val">--</strong></span>
+                <span style="color:#cbd5e1;">|</span>
+                <span>r₂ = <strong id="d1-r2-val">--</strong></span>
+                <span style="color:#cbd5e1;">|</span>
+                <span style="color:#16a34a;">Δ = <strong id="d1-delta-val">--</strong></span>
+              </div>
+<!-- Stage drag slider -->
+            <div style="padding:0.7rem 1.1rem 0.9rem;background:#f8faff;border-top:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;">
+                <span class="build-step-tag" id="d1-stage-tag">D≫d</span>
+              </div>
+              <div class="build-track" id="d1-stage-track" style="cursor:pointer;">
+                <div class="build-fill" id="d1-stage-fill" style="width:0%"></div>
+                <div class="build-thumb" id="d1-stage-thumb" style="left:0%">▶</div>
+              </div><div class="build-steps-row" id="d1-stage-row"></div>
+            </div>
+            <!-- Toggle Button moved to left below incident wave area -->
+            <button id="toggle-d1-text" style="display:inline-block; margin: 10px 0 10px 0.2cm; padding: 4px 12px; background: #eff6ff; color: #1e4ed8; border: 1.2px solid #1e4ed8; border-radius: 16px; cursor: pointer; font-weight: 600; font-size: 0.6rem; font-family: 'DM Mono', monospace; transition: all 0.2s;">Show explanation</button>
+            <script>
+              document.getElementById('toggle-d1-text').addEventListener('click', function() {
+                var container = document.getElementById('d1-text-container');
+                if (container.style.display === 'none') {
+                  container.style.display = 'block';
+                  this.textContent = 'Hide explanation';
+                } else {
+                  container.style.display = 'none';
+                  this.textContent = 'Show explanation';
+                }
+              });
+            </script>
+<!-- Step explanation box (initially hidden) -->
+            <div id="d1-text-container" style="display:none;">
+              <div id="d1-explain" style="padding:0.4rem 1.1rem;background:#fafaf8;border-top:1px solid var(--border);font-size:0.85rem;line-height:1.4;color:#1a1a1a;min-height:auto;"></div>
+            </div>
+          </div>
+>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── Constants & State ────────────────────────────────────────
+const BX = 115, SX = 430, MID_Y = 185, SLIT_GAP = 89;
+const S1Y = MID_Y;
+const S2Y = MID_Y + SLIT_GAP;
+const LAM = 22;
+const W = 750, H = 480;
+
+let pyOffset = -80;
+let phase = 0;
+let buildP = 0;
+let highlighted = null;
+let pDragging = false;
+let dragStartY = 0, dragStartOff = 0;
+
+const INFO = {
+  S1: { label: 'S₁', text: 'S₁ — Upper slit. One of the two coherent light sources.' },
+  S2: { label: 'S₂', text: 'S₂ — Lower slit. One of the two coherent light sources.' },
+  r1: { label: 'r₁', text: 'r₁ — Path length from S₁ to point P.' },
+  r2: { label: 'r₂', text: 'r₂ — Path length from S₂ to point P.' },
+  P:  { label: 'P',  text: 'P — Point on screen. Drag up/down to simulate.' },
+  y:  { label: 'y',  text: 'y — Vertical distance of P from the centre of the screen.' },
+  d:  { label: 'd',  text: 'd — Slit separation. Smaller d → wider fringe spacing. Δ ≈ yd/D' },
+  D:  { label: 'D',  text: 'D — Distance from slits to screen. Larger D → wider fringes.' },
+  B:  { label: 'B',  text: 'B — The barrier with two slits, placed at the source side.' },
+  C:  { label: 'C',  text: 'C — The observation screen where fringes are seen.' },
+  theta: { label: 'θ', text: 'θ — Angle between the central axis and the ray towards P.' },
+  perp:  { label: '⊾', text: '⊾ — Perpendicular from S₁ to ray S₂P. This short length is the path difference Δ.' },
+};
+
+let hitboxes = [];
+function regHit(key, cx, cy, r) { hitboxes.push({ key, cx, cy, r: r || 18 }); }
+
+const BUILD_STEPS = [
+  { at: 0.00, label: 'Start'    },
+  { at: 0.16, label: 'Waves'    },
+  { at: 0.32, label: 'Barrier'  },
+  { at: 0.50, label: 'Screen'   },
+  { at: 0.66, label: 'r₁ & r₂' },
+  { at: 0.82, label: 'Fringes'  },
+  { at: 1.00, label: 'Complete' },
+];
+
+function ramp(p, a, b) {
+  if (p <= a) return 0; if (p >= b) return 1;
+  return (p - a) / (b - a);
+}
+
+function hl(key, orig) { return highlighted === key ? '#f59e0b' : orig; }
+function hlW(key, normal) { return highlighted === key ? normal + 1.5 : normal; }
+function isBig(key) { return highlighted === key; }
+
+function drawGeo(pyOff, ph) {
+  const cvs = document.getElementById('cvs-geo');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  hitboxes = [];
+
+  const PyC = Math.max(20, Math.min(H - 50, MID_Y + pyOff));
+  const r2StartY = S2Y;
+
+  const aWave    = ramp(buildP, 0.00, 0.16);
+  const aBarrier = ramp(buildP, 0.16, 0.32);
+  const aScreen  = ramp(buildP, 0.32, 0.50);
+  const aRays    = ramp(buildP, 0.50, 0.66);
+  const aFringe  = ramp(buildP, 0.66, 0.82);
+  const aMini    = ramp(buildP, 0.82, 1.00);
+
+  if (aWave > 0) {
+    ctx.globalAlpha = aWave;
+    for (let i = 0; i < 6; i++) {
+      const wx = 14 + (((i * 15) + ph * 15 / (Math.PI * 2)) % (BX - 20));
+      const al = 0.25 + 0.45 * Math.abs(Math.sin(ph + i * 0.9));
+      ctx.strokeStyle = `rgba(236,72,153,${al})`; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(wx, 18); ctx.lineTo(wx, H - 70); ctx.stroke();
+    }
+    ctx.fillStyle = '#be185d'; ctx.font = 'bold 13px DM Sans'; ctx.textAlign = 'center';
+    ctx.fillText('Incident', 52, H - 46); ctx.fillText('wave', 52, H - 30);
+    ctx.globalAlpha = 1;
+  }
+
+  if (aBarrier > 0) {
+    ctx.globalAlpha = aBarrier;
+    ctx.strokeStyle = '#1a3a6b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(BX, 18); ctx.lineTo(BX, S1Y - 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(BX, r2StartY + 6); ctx.lineTo(BX, H - 68); ctx.stroke();
+    ctx.strokeStyle = '#374151'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(BX, S1Y); ctx.lineTo(BX, r2StartY); ctx.stroke();
+
+    const dax = BX - 30;
+    const dHL = highlighted === 'd';
+    ctx.strokeStyle = dHL ? '#f59e0b' : '#dc2626';
+    ctx.lineWidth = dHL ? 2.5 : 1.5;
+    if (dHL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 10; }
+    ctx.beginPath(); ctx.moveTo(dax, S1Y); ctx.lineTo(dax, r2StartY); ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.beginPath(); ctx.moveTo(dax,S1Y); ctx.lineTo(dax-3,S1Y+7); ctx.lineTo(dax+3,S1Y+7); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(dax,r2StartY); ctx.lineTo(dax-3,r2StartY-7); ctx.lineTo(dax+3,r2StartY-7); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(dax-5,S1Y); ctx.lineTo(dax+5,S1Y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(dax-5,r2StartY); ctx.lineTo(dax+5,r2StartY); ctx.stroke();
+    ctx.shadowBlur = 0;
+    const dLx = dax - 9, dLy = (S1Y + r2StartY) / 2 + 5;
+    ctx.font = isBig('d') ? 'bold 18px DM Mono' : 'bold 15px DM Mono';
+    ctx.fillStyle = dHL ? '#f59e0b' : '#dc2626';
+    ctx.textAlign = 'right';
+    ctx.fillText('d', dLx, dLy);
+    regHit('d', dLx + 10, dLy - 6, 22);
+
+    const s1HL = highlighted === 'S1';
+    ctx.fillStyle = s1HL ? '#f59e0b' : '#1d4ed8';
+    if (s1HL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12; }
+    ctx.beginPath(); ctx.arc(BX, S1Y, s1HL ? 8 : 5, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.font = isBig('S1') ? 'bold 17px DM Mono' : 'bold 14px DM Mono';
+    ctx.fillStyle = s1HL ? '#f59e0b' : '#1d4ed8';
+    ctx.textAlign = 'left';
+    ctx.fillText('S\u2081', BX + 9, S1Y - 12);
+    regHit('S1', BX, S1Y, 20);
+
+    const s2HL = highlighted === 'S2';
+    ctx.fillStyle = s2HL ? '#f59e0b' : '#7c3aed';
+    if (s2HL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12; }
+    ctx.beginPath(); ctx.arc(BX, r2StartY, s2HL ? 8 : 5, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.font = isBig('S2') ? 'bold 17px DM Mono' : 'bold 14px DM Mono';
+    ctx.fillStyle = s2HL ? '#f59e0b' : '#7c3aed';
+    ctx.textAlign = 'left';
+    ctx.fillText('S\u2082', BX + 9, r2StartY + 18);
+    regHit('S2', BX, r2StartY, 20);
+
+    const day = H - 38;
+    const DHL = highlighted === 'D';
+    ctx.strokeStyle = DHL ? '#f59e0b' : '#0f172a';
+    ctx.lineWidth = DHL ? 2.5 : 2;
+    if (DHL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 8; }
+    ctx.beginPath(); ctx.moveTo(BX, day); ctx.lineTo(SX, day); ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.beginPath(); ctx.moveTo(BX,day); ctx.lineTo(BX+9,day-4); ctx.lineTo(BX+9,day+4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(SX,day); ctx.lineTo(SX-9,day-4); ctx.lineTo(SX-9,day+4); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    const dmid = (BX + SX) / 2;
+    ctx.font = isBig('D') ? 'bold 19px DM Mono' : 'bold 16px DM Mono';
+    ctx.fillStyle = DHL ? '#f59e0b' : '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.fillText('D', dmid, day - 8);
+    regHit('D', dmid, day - 8, 22);
+
+    const BHL = highlighted === 'B';
+    ctx.font = isBig('B') ? 'bold 18px DM Mono' : 'bold 15px DM Mono';
+    ctx.fillStyle = BHL ? '#f59e0b' : '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.fillText('B', BX, H - 18);
+    regHit('B', BX, H - 18, 16);
+
+    const CHL = highlighted === 'C';
+    ctx.font = isBig('C') ? 'bold 18px DM Mono' : 'bold 15px DM Mono';
+    ctx.fillStyle = CHL ? '#f59e0b' : '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.fillText('C', SX, H - 18);
+    regHit('C', SX, H - 18, 16);
+
+    ctx.globalAlpha = 1;
+  }
+
+  if (aScreen > 0) {
+    ctx.globalAlpha = aScreen;
+    ctx.strokeStyle = '#1a3a6b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(SX, 18); ctx.lineTo(SX, H - 68); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  if (aRays > 0) {
+    ctx.globalAlpha = aRays;
+    const isCentral = Math.abs(pyOff) < 4;
+    const angFromS1 = Math.atan2(PyC - S1Y, SX - BX);
+    const angFromS2 = Math.atan2(PyC - S2Y, SX - BX);
+
+    const r2DirAng = Math.atan2(PyC - S2Y, SX - BX);
+    const r2ux = Math.cos(r2DirAng), r2uy = Math.sin(r2DirAng);
+    const vx2 = BX - BX, vy2 = S1Y - S2Y;
+    const proj2 = vx2 * r2ux + vy2 * r2uy;
+    const footX = BX + proj2 * r2ux, footY = S2Y + proj2 * r2uy;
+    let perpX = isCentral ? BX + SLIT_GAP : footX;
+    let perpY = isCentral ? S1Y : footY;
+    const perpAng = Math.atan2(perpY - S1Y, perpX - BX);
+
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(BX + 4, S1Y); ctx.lineTo(SX, S1Y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const r2HL = highlighted === 'r2';
+    ctx.strokeStyle = r2HL ? '#f59e0b' : '#1d4ed8';
+    ctx.lineWidth = r2HL ? 3 : 2;
+    if (r2HL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12; }
+    ctx.beginPath(); ctx.moveTo(BX, S1Y); ctx.lineTo(SX, PyC); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    const r1HL = highlighted === 'r1';
+    ctx.strokeStyle = r1HL ? '#f59e0b' : '#1d4ed8';
+    ctx.lineWidth = r1HL ? 3 : 2;
+    if (r1HL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12; }
+    ctx.beginPath(); ctx.moveTo(BX, S2Y); ctx.lineTo(SX, PyC); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2;
+
+    const r2mx = BX + (SX - BX) * 0.46, r2my = S1Y + (PyC - S1Y) * 0.46;
+    const r2labelX = r2mx + 18 * Math.sin(angFromS1);
+    const r2labelY = r2my - 18 * Math.cos(angFromS1);
+    ctx.font = r2HL ? 'bold italic 18px DM Mono' : 'bold italic 15px DM Mono';
+    ctx.fillStyle = r2HL ? '#f59e0b' : '#1d4ed8';
+    ctx.textAlign = 'center';
+    ctx.fillText('r\u2082', r2labelX, r2labelY);
+    regHit('r2', r2labelX, r2labelY, 18);
+
+    const r1mx = BX + (SX - BX) * 0.48, r1my = S2Y + (PyC - S2Y) * 0.48;
+    const r1labelX = r1mx - 18 * Math.sin(angFromS2);
+    const r1labelY = r1my + 18 * Math.cos(angFromS2);
+    ctx.font = r1HL ? 'bold italic 18px DM Mono' : 'bold italic 15px DM Mono';
+    ctx.fillStyle = r1HL ? '#f59e0b' : '#1d4ed8';
+    ctx.textAlign = 'center';
+    ctx.fillText('r\u2081', r1labelX, r1labelY);
+    regHit('r1', r1labelX, r1labelY, 18);
+
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 1.5;
+    if (isCentral) {
+      ctx.beginPath(); ctx.moveTo(SX, PyC); ctx.lineTo(BX, (S1Y + S2Y) / 2); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(SX, PyC); ctx.lineTo((BX + perpX) / 2, (S1Y + perpY) / 2); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    if (!isCentral) {
+      const perpHL = highlighted === 'perp';
+      ctx.strokeStyle = perpHL ? '#f59e0b' : '#1d4ed8';
+      ctx.lineWidth = perpHL ? 2.5 : 1.8;
+      if (perpHL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 10; }
+      ctx.beginPath(); ctx.moveTo(BX, S1Y); ctx.lineTo(perpX, perpY); ctx.stroke();
+      ctx.shadowBlur = 0;
+      const sqSz = 7;
+      const cLa = Math.cos(perpAng), sLa = Math.sin(perpAng);
+      const pAng = perpAng + Math.PI / 2;
+      const cPa = Math.cos(pAng), sPa = Math.sin(pAng);
+      ctx.strokeStyle = perpHL ? '#f59e0b' : '#1d4ed8';
+      ctx.lineWidth = perpHL ? 2 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(perpX, perpY);
+      ctx.lineTo(perpX - sqSz * cLa, perpY - sqSz * sLa);
+      ctx.lineTo(perpX - sqSz * cLa + sqSz * cPa, perpY - sqSz * sLa + sqSz * sPa);
+      ctx.lineTo(perpX + sqSz * cPa, perpY + sqSz * sPa);
+      ctx.closePath(); ctx.stroke();
+      regHit('perp', perpX, perpY, 22);
+    }
+
+    const thetaHL = highlighted === 'theta';
+    if (Math.abs(angFromS1) > 0.04) {
+      ctx.strokeStyle = thetaHL ? '#f59e0b' : '#374151';
+      ctx.lineWidth = thetaHL ? 2 : 1.2;
+      if (thetaHL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 8; }
+      const tA = Math.min(angFromS1, 0), tB = Math.max(angFromS1, 0);
+      ctx.beginPath(); ctx.arc(BX, S1Y, 30, tA, tB); ctx.stroke();
+      ctx.shadowBlur = 0;
+      const tMid = (tA + tB) / 2;
+      ctx.font = thetaHL ? 'bold 16px DM Mono' : 'bold 13px DM Mono';
+      ctx.fillStyle = thetaHL ? '#f59e0b' : '#374151';
+      ctx.textAlign = 'left';
+      const thx = BX + 46 * Math.cos(tMid) + 2, thy = S1Y + 46 * Math.sin(tMid) + 2;
+      ctx.fillText('\u03b8', thx, thy);
+      regHit('theta', thx, thy, 18);
+    }
+
+    if (Math.abs(PyC - S1Y) > 8) {
+      const yHL = highlighted === 'y';
+      const yax = SX + 52, yDir = PyC < S1Y ? 1 : -1;
+      ctx.strokeStyle = yHL ? '#f59e0b' : '#c2410c';
+      ctx.lineWidth = yHL ? 2.5 : 1.5;
+      if (yHL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 10; }
+      ctx.beginPath(); ctx.moveTo(yax, S1Y); ctx.lineTo(yax, PyC); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath(); ctx.moveTo(yax,PyC); ctx.lineTo(yax-3,PyC+6*yDir); ctx.lineTo(yax+3,PyC+6*yDir); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(yax,S1Y); ctx.lineTo(yax-3,S1Y-6*yDir); ctx.lineTo(yax+3,S1Y-6*yDir); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(yax-5,S1Y); ctx.lineTo(yax+5,S1Y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(yax-5,PyC); ctx.lineTo(yax+5,PyC); ctx.stroke();
+      ctx.shadowBlur = 0;
+      const yLx = yax + 9, yLy = (S1Y + PyC) / 2 + 5;
+      ctx.font = yHL ? 'bold 20px DM Mono' : 'bold 17px DM Mono';
+      ctx.fillStyle = yHL ? '#f59e0b' : '#c2410c';
+      ctx.textAlign = 'left';
+      ctx.fillText('y', yLx, yLy);
+      regHit('y', yLx, yLy, 18);
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  if (aFringe > 0) {
+    ctx.globalAlpha = aFringe;
+    const D_px = SX - BX;
+    const fpX = SX + 10, fpW = 18;
+    for (let fy = 18; fy < H - 68; fy++) {
+      const yf = fy - S1Y, delta = yf * SLIT_GAP / D_px;
+      const inten = Math.cos(Math.PI * delta / LAM) ** 2;
+      const bv = Math.floor(255 * inten);
+      ctx.fillStyle = `rgb(${bv},${Math.floor(bv * 0.9)},${Math.floor(bv * 0.2)})`;
+      ctx.fillRect(fpX, fy, fpW, 1);
+    }
+    ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(fpX, PyC); ctx.lineTo(fpX + fpW, PyC); ctx.stroke();
+
+    const pHL = highlighted === 'P';
+    ctx.strokeStyle = pHL ? '#f59e0b' : (pDragging ? '#f97316' : '#c2410c');
+    ctx.lineWidth = pHL ? 3 : 1.5;
+    if (pHL) { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 16; }
+    ctx.beginPath(); ctx.arc(SX, PyC, pHL ? 12 : 10, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = pHL ? '#f59e0b' : '#c2410c';
+    ctx.beginPath(); ctx.arc(SX, PyC, pHL ? 7 : 6, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.font = pHL ? 'bold 20px DM Mono' : 'bold 17px DM Mono';
+    ctx.fillStyle = pHL ? '#f59e0b' : '#c2410c';
+    ctx.textAlign = 'left';
+    ctx.fillText('P', SX + 36, PyC + 6);
+    regHit('P', SX, PyC, 22);
+    regHit('P', SX + 40, PyC + 2, 16);
+
+    ctx.strokeStyle = pHL ? '#f59e0b' : '#c2410c'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(SX, PyC-14); ctx.lineTo(SX, PyC-22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(SX-3,PyC-19); ctx.lineTo(SX,PyC-24); ctx.lineTo(SX+3,PyC-19); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(SX, PyC+14); ctx.lineTo(SX, PyC+22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(SX-3,PyC+19); ctx.lineTo(SX,PyC+24); ctx.lineTo(SX+3,PyC+19); ctx.stroke();
+
+    ctx.globalAlpha = 1;
+  }
+
+  if (aMini > 0) {
+    ctx.globalAlpha = aMini;
+    const fpX2 = SX + 10, fpW2 = 18;
+    const mx0 = fpX2 + fpW2 + 98;
+    const mS1y = S2Y + 35, mS2y = S1Y - 35;
+    const mMid = (mS1y + mS2y) / 2;
+    const mPy = Math.max(30, Math.min(H - 80, mMid + pyOffset * 0.85));
+    const mAng = Math.atan2(mPy - mS1y, Math.min(mx0 + 130, W - 10) - mx0);
+    const mLen = 160;
+
+    ctx.strokeStyle = '#0d9488'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(mx0, mS1y); ctx.lineTo(mx0, mS2y); ctx.stroke();
+    ctx.fillStyle = '#0d9488'; ctx.font = 'bold 14px DM Mono'; ctx.textAlign = 'right';
+    ctx.fillText('d', mx0 - 7, (mS1y + mS2y) / 2 + 5);
+
+    ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(mx0, mS1y, 5, 0, Math.PI*2); ctx.fill();
+    ctx.font = 'bold 14px DM Mono'; ctx.textAlign = 'right'; ctx.fillStyle = '#1d4ed8';
+    ctx.fillText('S\u2081', mx0 - 9, mS1y + 5);
+    ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(mx0, mS2y, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillText('S\u2082', mx0 - 9, mS2y + 5);
+
+    const r1exM = mx0 + mLen * Math.cos(mAng), r1eyM = mS1y + mLen * Math.sin(mAng);
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(mx0, mS1y); ctx.lineTo(r1exM, r1eyM); ctx.stroke();
+    ctx.save(); ctx.translate(r1exM, r1eyM); ctx.rotate(mAng);
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-10,4); ctx.lineTo(-10,-4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#dc2626'; ctx.font = 'italic bold 14px DM Mono'; ctx.textAlign = 'center';
+    ctx.fillText('r\u2081', mx0+mLen*0.55*Math.cos(mAng)+12*Math.sin(mAng), mS1y+mLen*0.55*Math.sin(mAng)-12*Math.cos(mAng));
+
+    const r2exM = mx0 + mLen * Math.cos(mAng), r2eyM = mS2y + mLen * Math.sin(mAng);
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(mx0, mS2y); ctx.lineTo(r2exM, r2eyM); ctx.stroke();
+    ctx.save(); ctx.translate(r2exM, r2eyM); ctx.rotate(mAng);
+    ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-10,4); ctx.lineTo(-10,-4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#dc2626'; ctx.font = 'italic bold 14px DM Mono'; ctx.textAlign = 'center';
+    ctx.fillText('r\u2082', mx0+mLen*0.5*Math.cos(mAng)-14*Math.sin(mAng), mS2y+mLen*0.5*Math.sin(mAng)+14*Math.cos(mAng));
+
+    const dxP = mx0-mx0, dyP = mS2y-mS1y;
+    const proj = dxP*Math.cos(mAng)+dyP*Math.sin(mAng);
+    const footX2 = mx0+proj*Math.cos(mAng), footY2 = mS1y+proj*Math.sin(mAng);
+    ctx.strokeStyle='#16a34a'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(mx0,mS2y); ctx.lineTo(footX2,footY2); ctx.stroke();
+    const sqSm=6,cAm=Math.cos(mAng),sAm=Math.sin(mAng),pAm=mAng-Math.PI/2,cPm=Math.cos(pAm),sPm=Math.sin(pAm);
+    ctx.strokeStyle='#16a34a'; ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(footX2,footY2);
+    ctx.lineTo(footX2-sqSm*cAm,footY2-sqSm*sAm);
+    ctx.lineTo(footX2-sqSm*cAm+sqSm*cPm,footY2-sqSm*sAm+sqSm*sPm);
+    ctx.lineTo(footX2+sqSm*cPm,footY2+sqSm*sPm);
+    ctx.closePath(); ctx.stroke();
+
+    ctx.setLineDash([4,3]); ctx.strokeStyle='#374151'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(mx0,mS1y); ctx.lineTo(mx0+50,mS1y); ctx.stroke();
+    ctx.setLineDash([]);
+    if (Math.abs(mAng)>0.04) {
+      ctx.strokeStyle='#374151'; ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.arc(mx0,mS1y,36,mAng,0,false); ctx.stroke();
+      const tmS1=mAng/2;
+      ctx.fillStyle='#374151'; ctx.font='bold 14px DM Mono'; ctx.textAlign='left';
+      ctx.fillText('\u03b8',mx0+46*Math.cos(tmS1)+1,mS1y+46*Math.sin(tmS1));
+    }
+    ctx.strokeStyle='#374151'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(mx0,mS1y); ctx.lineTo(mx0+22,mS1y); ctx.stroke();
+    ctx.fillStyle='#374151'; ctx.font='bold 14px DM Mono'; ctx.textAlign='left';
+    ctx.fillText('b',mx0+26,mS1y+16);
+
+    if (Math.abs(mAng)>0.04) {
+      ctx.strokeStyle='#374151'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.arc(mx0,mS2y,36,mAng,0,false); ctx.stroke();
+      const tmS2=mAng/2;
+      ctx.fillStyle='#374151'; ctx.font='bold 14px DM Mono'; ctx.textAlign='left';
+      ctx.fillText('\u03b8',mx0+46*Math.cos(tmS2)+1,mS2y+46*Math.sin(tmS2)-1);
+    }
+    ctx.setLineDash([4,3]); ctx.strokeStyle='#374151'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(mx0+31,mS2y); ctx.lineTo(mx0+60,mS2y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (Math.abs(mAng)>0.04) {
+      const gAng=Math.atan2(footY2-mS2y,footX2-mx0);
+      const dDA=Math.PI/2, arcA=Math.min(gAng,dDA), arcB=Math.max(gAng,dDA);
+      if (arcB-arcA>0.04&&arcB-arcA<Math.PI) {
+        ctx.strokeStyle='#374151'; ctx.lineWidth=1.4;
+        ctx.beginPath(); ctx.arc(mx0,mS2y,36,arcA,arcB,false); ctx.stroke();
+        const tmArc=(arcA+arcB)/2;
+        ctx.fillStyle='#374151'; ctx.font='bold 14px DM Mono'; ctx.textAlign='center';
+        ctx.fillText('\u03b8',mx0+46*Math.cos(tmArc),mS2y+46*Math.sin(tmArc));
+      }
+    }
+    ctx.fillStyle='#1e1e1e'; ctx.font='bold 12px DM Sans'; ctx.textAlign='left';
+    ctx.fillText('Path length difference \u0394L', mx0-10, mS1y+34);
+    ctx.globalAlpha=1;
+  }
+}
+
+// ─── Animation loop ───────────────────────────────────────────
+function animate() {
+  phase = (phase + 0.055) % (Math.PI * 2);
+  drawGeo(pyOffset, phase);
+  requestAnimationFrame(animate);
+}
+
+// ─── Info bar update ──────────────────────────────────────────
+function updateInfoBar(key) {
+  const bar = document.getElementById('info-bar');
+  if (!key || !INFO[key]) {
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'flex';
+  bar.className = '';
+  const info = INFO[key];
+  const PyC = Math.max(20, Math.min(H - 50, MID_Y + pyOffset));
+  const D_px = SX - BX;
+  const toMm = 1000 / D_px;
+  const r1v = Math.hypot(D_px, PyC - S2Y);
+  const r2v = Math.hypot(D_px, PyC - S1Y);
+  const angP = Math.atan2(PyC - S1Y, D_px);
+  let liveVal = '';
+  if (key==='y') { const yv=(PyC-S1Y)*toMm; liveVal = ` (${Math.abs(yv).toFixed(1)} mm ${yv<0?'above':'below'} centre)`; }
+  else if (key==='d') liveVal = ` (${(SLIT_GAP*toMm).toFixed(0)} mm)`;
+  else if (key==='D') liveVal = ` (${(D_px*toMm).toFixed(0)} mm)`;
+  bar.innerHTML = `<strong>${info.label}</strong> — ${info.text.replace(info.label+' — ','')}<em style="color:#6b7280;font-size:0.78rem;">${liveVal}</em>`;
+}
+
+// ─── Canvas click → highlight ─────────────────────────────────
+const cvs = document.getElementById('cvs-geo');
+
+function getCanvasCoords(e) {
+  const rect = cvs.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (cx - rect.left) * (W / rect.width),
+    y: (cy - rect.top)  * (H / rect.height)
+  };
+}
+
+function hitTest(x, y) {
+  for (const hb of hitboxes) {
+    if (Math.hypot(x - hb.cx, y - hb.cy) <= hb.r) return hb.key;
+  }
+  return null;
+}
+
+cvs.addEventListener('click', e => {
+  if (pDragging) return;
+  const {x, y} = getCanvasCoords(e);
+  const key = hitTest(x, y);
+  if (key && key !== 'P') {
+    highlighted = highlighted === key ? null : key;
+  } else if (key === 'P') {
+    highlighted = highlighted === 'P' ? null : 'P';
+  } else {
+    highlighted = null;
+  }
+  updateInfoBar(highlighted);
+});
+
+function hitTestP(x, y) {
+  const PyC = Math.max(20, Math.min(H - 50, MID_Y + pyOffset));
+  return Math.hypot(x - SX, y - PyC) < 24;
+}
+
+cvs.addEventListener('mousedown', e => {
+  const {x, y} = getCanvasCoords(e);
+  if (hitTestP(x, y)) {
+    pDragging = true;
+    dragStartY = y;
+    dragStartOff = pyOffset;
+    e.preventDefault();
+  }
+});
+cvs.addEventListener('touchstart', e => {
+  const {x, y} = getCanvasCoords(e);
+  if (hitTestP(x, y)) {
+    pDragging = true;
+    dragStartY = y;
+    dragStartOff = pyOffset;
+    e.preventDefault();
+  }
+}, {passive: false});
+
+document.addEventListener('mousemove', e => {
+  if (!pDragging) return;
+  const rect = cvs.getBoundingClientRect();
+  const cy = (e.clientY - rect.top) * (H / rect.height);
+  pyOffset = Math.max(-160, Math.min(160, Math.round(dragStartOff + (cy - dragStartY))));
+  if (highlighted) updateInfoBar(highlighted);
+});
+document.addEventListener('touchmove', e => {
+  if (!pDragging) return;
+  e.preventDefault();
+  const rect = cvs.getBoundingClientRect();
+  const cy = (e.touches[0].clientY - rect.top) * (H / rect.height);
+  pyOffset = Math.max(-160, Math.min(160, Math.round(dragStartOff + (cy - dragStartY))));
+}, {passive: false});
+
+document.addEventListener('mouseup', () => { pDragging = false; });
+document.addEventListener('touchend', () => { pDragging = false; });
+
+cvs.addEventListener('mousemove', e => {
+  if (pDragging) return;
+  const {x, y} = getCanvasCoords(e);
+  if (ramp(buildP, 0.66, 0.82) > 0 && hitTestP(x, y)) {
+    cvs.style.cursor = 'ns-resize';
+  } else if (hitTest(x, y)) {
+    cvs.style.cursor = 'pointer';
+  } else {
+    cvs.style.cursor = 'default';
+  }
+});
+
+// ─── Build Slider ─────────────────────────────────────────────
+(function () {
+  const track = document.getElementById('build-track');
+  const fill  = document.getElementById('build-fill');
+  const thumb = document.getElementById('build-thumb');
+  const tag   = document.getElementById('build-step-tag');
+  const row   = document.getElementById('build-steps-row');
+
+  BUILD_STEPS.forEach((s, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'build-step-dot' + (i === 0 ? ' active' : '');
+    dot.innerHTML = `<span></span><span>${s.label}</span>`;
+    dot.addEventListener('click', () => setBuild(s.at));
+    row.appendChild(dot);
+  });
+
+  function stepLabel(p) {
+    let l = BUILD_STEPS[0].label;
+    for (let i = BUILD_STEPS.length - 1; i >= 0; i--) {
+      if (p >= BUILD_STEPS[i].at - 0.01) { l = BUILD_STEPS[i].label; break; }
+    }
+    return l;
+  }
+  function updateDots(p) {
+    row.querySelectorAll('.build-step-dot').forEach((d, i) => {
+      d.classList.toggle('active', p >= BUILD_STEPS[i].at - 0.01);
+    });
+  }
+  function setBuild(p) {
+    buildP = Math.max(0, Math.min(1, p));
+    fill.style.width = buildP * 100 + '%';
+    thumb.style.left = buildP * 100 + '%';
+    tag.textContent  = stepLabel(buildP);
+    updateDots(buildP);
+  }
+  let building = false;
+  let bStartCx = 0, bStartP = 0, bRect = null;
+
+  function startBuild(e) {
+    building = true;
+    bRect = track.getBoundingClientRect();
+    thumb.classList.add('dragging');
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    if (e.target === track) {
+      setBuild(Math.max(0, Math.min(1, (cx - bRect.left) / bRect.width)));
+    }
+    bStartCx = cx;
+    bStartP = buildP;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  function moveBuild(e) {
+    if (!building || !bRect) return;
+    e.preventDefault();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const dx = cx - bStartCx;
+    setBuild(Math.max(0, Math.min(1, bStartP + dx / bRect.width)));
+  }
+  function endBuild() {
+    building = false;
+    thumb.classList.remove('dragging');
+  }
+
+  thumb.addEventListener('mousedown', startBuild);
+  track.addEventListener('mousedown', startBuild);
+  thumb.addEventListener('touchstart', startBuild, {passive:false});
+  track.addEventListener('touchstart', startBuild, {passive:false});
+  document.addEventListener('mousemove', moveBuild);
+  document.addEventListener('touchmove', moveBuild, {passive:false});
+  document.addEventListener('mouseup', endBuild);
+  document.addEventListener('touchend', endBuild);
+})();
+
+// ─── Left panel resizer ───────────────────────────────────────
+const divEl = document.getElementById('drag-geometry');
+const lft   = document.getElementById('left-geometry');
+let panelDrag = false;
+const startPanelDrag = e => { panelDrag=true; divEl.classList.add('dragging'); e.preventDefault(); };
+const movePanelDrag = e => {
+  if (!panelDrag) return;
+  const dr = lft.parentElement.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  lft.style.width = Math.max(240, Math.min(cx - dr.left, dr.width - 240)) + 'px';
+};
+const endPanelDrag = () => { panelDrag=false; divEl.classList.remove('dragging'); };
+
+divEl.addEventListener('mousedown', startPanelDrag);
+divEl.addEventListener('touchstart', startPanelDrag, {passive:false});
+document.addEventListener('mousemove', movePanelDrag);
+document.addEventListener('touchmove', movePanelDrag, {passive:false});
+document.addEventListener('mouseup', endPanelDrag);
+document.addEventListener('touchend', endPanelDrag);
+
+// ─── View Switcher — Simulation ↔ Derivation ─────────────────
+function showView(view) {
+  const simView   = document.getElementById('view-simulation');
+  const derivView = document.getElementById('view-derivation');
+  const navGeo    = document.getElementById('nav-geometry');
+  const navDeriv  = document.getElementById('nav-derivation');
+
+  if (view === 'derivation') {
+    simView.style.display   = 'none';
+    derivView.style.display = 'block';
+    if (navGeo)   navGeo.classList.remove('active');
+    if (navDeriv) navDeriv.classList.add('active');
+    setTimeout(() => { drawDeriv1(); drawDeriv2(); }, 50);
+  } else {
+    simView.style.display   = 'block';
+    derivView.style.display = 'none';
+    if (navGeo)   navGeo.classList.add('active');
+    if (navDeriv) navDeriv.classList.remove('active');
+  }
+}
+
+// ─── Tab Switching ────────────────────────────────────────────
+function updateSliderUI(caseNum) {
+  const knob = document.getElementById('case-slider-knob');
+  const fill = document.getElementById('case-slider-fill');
+  if (!knob) return;
+  const pct = caseNum === 2 ? 0 : 100;
+  knob.style.left = pct + '%';
+  fill.style.width = pct + '%';
+}
+
+function handleSliderClick(e) {
+  const track = document.getElementById('case-slider-track');
+  const rect = track.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  const newCase = pct < 0.5 ? 1 : 2;
+  switchTab(newCase);
+  updateSliderUI(newCase);
+}
+
+let _sliderDragging = false;
+function startSliderDrag(e) {
+  _sliderDragging = true;
+  e.preventDefault();
+  const move = (ev) => {
+    if (!_sliderDragging) return;
+    const track = document.getElementById('case-slider-track');
+    const rect = track.getBoundingClientRect();
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const knob = document.getElementById('case-slider-knob');
+    const fill = document.getElementById('case-slider-fill');
+    knob.style.left = (pct*100)+'%';
+    fill.style.width = (pct*100)+'%';
+  };
+  const up = (ev) => {
+    if (!_sliderDragging) return;
+    _sliderDragging = false;
+    const track = document.getElementById('case-slider-track');
+    const rect = track.getBoundingClientRect();
+    const clientX = ev.changedTouches ? ev.changedTouches[0].clientX : ev.clientX;
+    const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const newCase = pct < 0.5 ? 1 : 2;
+    switchTab(newCase);
+    updateSliderUI(newCase);
+    document.removeEventListener('mousemove', move);
+    document.removeEventListener('mouseup', up);
+    document.removeEventListener('touchmove', move);
+    document.removeEventListener('touchend', up);
+  };
+  document.addEventListener('mousemove', move);
+  document.addEventListener('mouseup', up);
+  document.addEventListener('touchmove', move, {passive:false});
+  document.addEventListener('touchend', up);
+}
+
+function switchTab(n) {
+  document.getElementById('panel-case1').classList.toggle('active', n === 1);
+  document.getElementById('panel-case2').classList.toggle('active', n === 2);
+  document.getElementById('tab-case1').classList.toggle('active', n === 1);
+  document.getElementById('tab-case2').classList.toggle('active', n === 2);
+  // toggle button styles
+  const t1 = document.getElementById('toggle-case1');
+  const t2 = document.getElementById('toggle-case2');
+  if (t1 && t2) {
+    t1.style.background = n===1 ? 'var(--accent)' : '#fff';
+    t2.style.background = n===2 ? 'var(--accent)' : '#fff';
+  }
+  if (n === 1) drawDeriv1();
+  else { setDeriv2Step(d2Step); }
+}
+
+
+
+// ─── Derivation Stage Slider (Case 1) ────────────────────────
+(function () {
+  const STAGES = [
+    { at:0.00, label:'D≫d', step:0 },
+    { at:0.25, label:'①',   step:1 },
+    { at:0.50, label:'②',   step:2 },
+    { at:0.75, label:'③',   step:3 },
+    { at:1.00, label:'④',   step:4 },
+  ];
+
+  let stageP = 0;
+  let stageDragging = false;
+  let stageRect = null;
+  let stageStartCx = 0, stageStartP = 0;
+  const STAGE_SPEED = 0.6;   // drag sensitivity (lower = slower)
+
+  function getEl() {
+    return {
+      track: document.getElementById('d1-stage-track'),
+      fill:  document.getElementById('d1-stage-fill'),
+      thumb: document.getElementById('d1-stage-thumb'),
+      tag:   document.getElementById('d1-stage-tag'),
+      row:   document.getElementById('d1-stage-row'),
+    };
+  }
+
+  function stepFromP(p) {
+    let s = STAGES[0];
+    for (let i = STAGES.length-1; i>=0; i--) {
+      if (p >= STAGES[i].at - 0.01) { s = STAGES[i]; break; }
+    }
+    return s;
+  }
+
+  function setStage(p) {
+    stageP = Math.max(0, Math.min(1, p));
+    const {fill, thumb, tag} = getEl();
+    if (!fill) return;
+    fill.style.width = stageP*100+'%';
+    thumb.style.left = stageP*100+'%';
+    const s = stepFromP(stageP);
+    tag.textContent = s.label;
+    // snap to nearest stage
+    const nearest = STAGES.reduce((a,b) => Math.abs(b.at-stageP) < Math.abs(a.at-stageP) ? b : a);
+    setDerivStep(nearest.step);
+    // update dots
+    getEl().row && getEl().row.querySelectorAll('.build-step-dot').forEach((d,i) => {
+      d.classList.toggle('active', stageP >= STAGES[i].at - 0.01);
+    });
+  }
+
+  window.addEventListener('load', () => {
+    const {track, thumb, row} = getEl();
+    if (!track) return;
+
+    STAGES.forEach((s,i) => {
+      const dot = document.createElement('div');
+      dot.className = 'build-step-dot' + (i===0?' active':'');
+      dot.innerHTML = `<span></span><span>${s.label}</span>`;
+      dot.addEventListener('click', () => setStage(s.at));
+      row.appendChild(dot);
+    });
+
+    function startDrag(e) {
+      stageDragging = true;
+      stageRect = track.getBoundingClientRect();
+      thumb.classList.add('dragging');
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      if (e.target === track) {
+        setStage(Math.max(0, Math.min(1, (cx - stageRect.left) / stageRect.width)));
+      }
+      stageStartCx = cx;
+      stageStartP = stageP;
+      e.preventDefault();
+    }
+    function onMove(e) {
+      if (!stageDragging || !stageRect) return;
+      e.preventDefault();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const dx = cx - stageStartCx;
+      setStage(Math.max(0, Math.min(1, stageStartP + dx / stageRect.width)));
+    }
+    function onUp(e) {
+      if (!stageDragging) return;
+      stageDragging = false;
+      stageRect = null;
+      thumb.classList.remove('dragging');
+      // snap to nearest
+      const nearest = STAGES.reduce((a,b) => Math.abs(b.at-stageP)<Math.abs(a.at-stageP)?b:a);
+      setStage(nearest.at);
+    }
+
+    thumb.addEventListener('mousedown', startDrag);
+    thumb.addEventListener('touchstart', startDrag, {passive:false});
+    track.addEventListener('mousedown', startDrag);
+    track.addEventListener('touchstart', startDrag, {passive:false});
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('touchmove', onMove, {passive:false});
+    document.addEventListener('mouseup', onUp);
+    document.addEventListener('touchend', onUp);
+  });
+})();
+
+// ─── Derivation Canvas 1 — Interactive Path Difference Sim ───
+let d1PyOffset = -55;
+let d1Step = 0;
+let d1Dragging = false;
+let d1DragStartY = 0, d1DragStartOff = 0;
+let d1BoxX = 493, d1BoxY = 18;          // draggable box position
+let d1BoxDragging = false;
+let d1BoxDragSX = 0, d1BoxDragSY = 0;
+let d1BoxStartX = 0, d1BoxStartY = 0;
+let d1Step4Frame = 0;   // counts frames since step 4 activated
+
+let d2Step = 1;  // Case 2 current step
+let d2PyOffset = -45;
+let d2S1Phase = 1; // step 1 sub-phase: 1=basic(30s), 2=triangle(60s)
+let d2S1Ticker = null;
+let d2S4Phase = 1;
+let d2S4Ticker = null;
+let d2CardX = 140, d2CardY = 220; // draggable card position for step 4 — below triangle
+
+function setDeriv2Step(n) {
+  d2Step = n;
+  // clear any running step1 ticker
+  if (d2S1Ticker) { clearInterval(d2S1Ticker); d2S1Ticker = null; }
+  if (d2S4Ticker) { clearInterval(d2S4Ticker); d2S4Ticker = null; }
+  d2S4Phase = 1; d2CardX = 140; d2CardY = 220;
+  d2S1Phase = 1;
+  [1,2,3,4].forEach(i => {
+    const el = document.getElementById('d2-s'+i);
+    if (el) el.classList.toggle('active', i <= n);
+  });
+  const s = D2_STEPS[n-1];
+  document.getElementById('d2-step-label').textContent = s.label;
+  document.getElementById('d2-explain').innerHTML = s.explain;
+  drawDeriv2();
+  // step 1: after 30s show triangle, after 90s stop
+  if (n === 1) {
+    let frames = 0;
+    d2S1Ticker = setInterval(() => {
+      if (d2Step !== 1) { clearInterval(d2S1Ticker); d2S1Ticker = null; return; }
+      frames++;
+      if (frames === 240) { d2S1Phase = 2; drawDeriv2(); } // 12s → show triangle + dim lines
+      if (frames === 320) { d2S1Phase = 3; drawDeriv2(); } // 4s later → hide dim lines
+      if (frames >= 1440) { clearInterval(d2S1Ticker); d2S1Ticker = null; }
+    }, 50);
+  }
+  // step 4: after 7s dim and show card
+  if (n === 4) {
+    let f4 = 0;
+    d2S4Ticker = setInterval(() => {
+      if (d2Step !== 4) { clearInterval(d2S4Ticker); d2S4Ticker = null; return; }
+      f4++;
+      if (f4 === 160) { d2S4Phase = 2; drawDeriv2(); clearInterval(d2S4Ticker); d2S4Ticker = null; }
+    }, 50);
+  }
+}
+
+const D2_STEPS = [
+  { n:1, label:'tan θ = y/D',  explain:'<b>Step 1:</b> Ray S₁→P makes angle <b>θ</b> with horizontal. P is at height <b>y</b>, screen at <b>D</b>. &nbsp;∴ <b>tan θ = y/D</b>.' },
+  { n:2, label:'sinθ ≈ tanθ',  explain:'<b>Step 2:</b> D ≫ d → rays nearly parallel → θ is small. &nbsp;∴ <b>sin θ ≈ tan θ = y/D</b>.' },
+  { n:3, label:'Δ = d·sinθ',   explain:'<b>Step 3:</b> Drop ⊥ from S₁ onto S₂P → foot N. In △S₁S₂N: side = <b>d</b>, angle <b>θ</b> at S₂, 90° at N. &nbsp;∴ <b>sin θ = Δ/d &nbsp;⟹&nbsp; Δ = d·sinθ</b>.' },
+  { n:4, label:'ΔL = yd/D ✓',   explain:'<b>Step 4:</b> Substitute sin θ ≈ y/D into ΔL = d·sinθ: &nbsp;<b>ΔL = d·(y/D) = yd/D ✓</b>' },
+];
+
+const D1_STEPS = [
+  {
+    label:'D \u226b d',
+    explain:'D \u226b d:&nbsp; Screen is far (D = 1000 mm), slits are close (d = 0.5 mm).&nbsp; D/d = 1000/0.5 = <b>2000\u00d7</b>.&nbsp; \u2234 Rays S\u2081P &amp; S\u2082P are nearly <b>parallel</b> \u2014 so small angle geometry is valid.'
+  },
+  {
+    label:'\u2460 Setup',
+    explain:'<b>Step 1:</b> S\u2081 (upper) \u0026 S\u2082 (lower) slits, gap = <b>d</b>. Screen at distance <b>D</b>. Point <b>P</b> at height <b>y</b>. \u2192 <i>Drag P up/down!</i>'
+  },
+  {
+    label:'\u2461 Rays',
+    explain:'<b>Step 2:</b> S\u2081\u2192P = r\u2082 (blue), S\u2082\u2192P = r\u2081 (purple). P shifted \u21d2 dono rays ki length alag. <b>\u0394 = r\u2082 \u2212 r\u2081</b> = path difference.'
+  },
+  {
+    label:'\u2462 Full Diagram',
+    explain:'<b>Step 3:</b> Drop \u22a5 from S\u2081 onto ray S\u2082P \u2192 foot N. The segment S\u2082N is the extra path \u0394L. Drag P to see how \u0394 changes live!'
+  },
+  {
+    label:'\u2463 \u0394 & Triangle',
+    explain:'<b>Step 4:</b> Drop \u22a5 from S\u2081 onto S\u2082P \u2192 foot N. Triangle S\u2081S\u2082N: side d, angle \u03b8 at S\u2082, 90\u00b0 at N. \u2234 <b>sin\u03b8 = \u0394L/d \u21d2 \u0394L = d\u00b7sin\u03b8</b>'
+  },
+];
+
+function setDerivStep(n) {
+  d1Step = n;
+  [0,1,2,3,4].forEach(i => {
+    const el = document.getElementById('d1-s'+i);
+    if (el) el.classList.toggle('active', i <= n);
+  });
+  document.getElementById('d1-step-label').textContent = D1_STEPS[n].label;
+  document.getElementById('d1-explain').innerHTML = D1_STEPS[n].explain;
+  const dc = document.getElementById('cvs-deriv1');
+  if (dc) dc.style.cursor = n >= 1 ? 'ns-resize' : 'default';
+  d1Step4Frame = 0;   // reset animation on any step change
+  drawDeriv1();
+  // if step 4, run a timer to advance frames and trigger transition
+  if (n === 4) {
+    const ticker = setInterval(() => {
+      if (d1Step !== 4) { clearInterval(ticker); return; }
+      d1Step4Frame++;
+      drawDeriv1();
+      if (d1Step4Frame > 605) clearInterval(ticker);
+    }, 50); // ~20fps, 600 frames = 30 seconds
+  }
+}
+
+function drawDeriv1() {
+  const c = document.getElementById('cvs-deriv1');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const CW = 700, CH = 350;
+  ctx.clearRect(0, 0, CW, CH);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, CW, CH);
+
+  // layout
+  const BX=115, SCX=430, S1y=145, S2y=145+89;
+  const d_px = S2y-S1y, D_px = SCX-BX;
+  const Py = S1y + d1PyOffset;
+  const Px = SCX;
+
+  const toMm = v => (v*1000/D_px).toFixed(1);
+  const r1v = Math.hypot(D_px, Py-S2y);
+  const r2v = Math.hypot(D_px, Py-S1y);
+  const delta_px = Math.abs(r1v-r2v);
+  const y_px = Py-S1y;
+
+  // ════════════════════════════════════════════
+  // STEP 0 — D>>>d: Real YDSE simulation layout
+  // ════════════════════════════════════════════
+  if (d1Step === 0) {
+    // ── incident waves (left side, faint pink) ──
+    for (let i=0;i<5;i++){
+      ctx.strokeStyle=`rgba(236,72,153,${0.12+0.15*Math.sin(i*1.1)})`; ctx.lineWidth=1.1;
+      ctx.beginPath(); ctx.moveTo(18+i*13,20); ctx.lineTo(18+i*13,CH-22); ctx.stroke();
+    }
+    ctx.fillStyle='#be185d'; ctx.font='13px DM Sans'; ctx.textAlign='center';
+    ctx.fillText('Incident',40,CH-10); ctx.fillText('wave',40,CH-1);
+
+    // ── barrier ──
+    ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=3.5;
+    ctx.beginPath(); ctx.moveTo(BX,18); ctx.lineTo(BX,S1y-7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(BX,S1y+7); ctx.lineTo(BX,S2y-7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(BX,S2y+7); ctx.lineTo(BX,CH-22); ctx.stroke();
+
+    // ── screen (just line, no fringe) ──
+    ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(SCX,18); ctx.lineTo(SCX,CH-22); ctx.stroke();
+
+    // ── P point (centre of screen) ──
+    const Pmid = (S1y+S2y)/2;
+    ctx.strokeStyle='#c2410c'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.arc(SCX,Pmid,9,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#c2410c'; ctx.beginPath(); ctx.arc(SCX,Pmid,5,0,Math.PI*2); ctx.fill();
+    ctx.font='bold 12px DM Mono'; ctx.fillStyle='#c2410c'; ctx.textAlign='left';
+    ctx.fillText('P',SCX+16,Pmid+5);
+
+    // ── S1 dot + label ──
+    ctx.fillStyle='#1d4ed8'; ctx.beginPath(); ctx.arc(BX,S1y,5.5,0,Math.PI*2); ctx.fill();
+    ctx.font='bold 13px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='left';
+    ctx.fillText('S\u2081',BX+9,S1y-9);
+
+    // ── S2 dot + label ──
+    ctx.fillStyle='#7c3aed'; ctx.beginPath(); ctx.arc(BX,S2y,5.5,0,Math.PI*2); ctx.fill();
+    ctx.font='bold 13px DM Mono'; ctx.fillStyle='#7c3aed'; ctx.textAlign='left';
+    ctx.fillText('S\u2082',BX+9,S2y+17);
+
+    // ── d arrow (left of barrier) ──
+    const dax=BX-30;
+    ctx.strokeStyle='#dc2626'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(dax,S1y); ctx.lineTo(dax,S2y); ctx.stroke();
+    ctx.fillStyle='#dc2626';
+    [[S1y,1],[S2y,-1]].forEach(([y,dir])=>{
+      ctx.beginPath(); ctx.moveTo(dax,y); ctx.lineTo(dax-3,y+7*dir); ctx.lineTo(dax+3,y+7*dir); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(dax-5,y); ctx.lineTo(dax+5,y); ctx.stroke();
+    });
+    ctx.font='bold 13px DM Mono'; ctx.fillStyle='#dc2626'; ctx.textAlign='right';
+    ctx.fillText('d',dax-5,(S1y+S2y)/2-6);
+    ctx.font='10px DM Sans'; ctx.fillStyle='#dc2626'; ctx.textAlign='right';
+    ctx.fillText('= 0.5 mm',dax-5,(S1y+S2y)/2+9);
+
+    // ── dashed horizontal axis from S1 ──
+    ctx.setLineDash([5,4]); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(BX+4,S1y); ctx.lineTo(SCX,S1y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ── r₁: S1 → P  blue DASHED ──
+    ctx.strokeStyle='#1d4ed8'; ctx.lineWidth=2;
+    ctx.setLineDash([8,5]);
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(SCX,Pmid); ctx.stroke();
+    ctx.setLineDash([]);
+    // r₁ label on blue ray
+    const r1ang=Math.atan2(Pmid-S1y,D_px);
+    const r1mx=BX+D_px*0.52, r1my=S1y+(Pmid-S1y)*0.52;
+    ctx.font='italic bold 13px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='center';
+    ctx.fillText('r\u2081',r1mx+16*Math.sin(r1ang),r1my-16*Math.cos(r1ang));
+
+    // ── r₂: S2 → P  violet DASHED ──
+    ctx.strokeStyle='#7c3aed'; ctx.lineWidth=2;
+    ctx.setLineDash([8,5]);
+    ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(SCX,Pmid); ctx.stroke();
+    ctx.setLineDash([]);
+    // r₂ label on violet ray
+    const r2ang=Math.atan2(Pmid-S2y,D_px);
+    const r2mx=BX+D_px*0.50, r2my=S2y+(Pmid-S2y)*0.50;
+    ctx.font='italic bold 13px DM Mono'; ctx.fillStyle='#7c3aed'; ctx.textAlign='center';
+    ctx.fillText('r\u2082',r2mx-16*Math.sin(r2ang),r2my+16*Math.cos(r2ang));
+
+    // ── D arrow (bottom) ──
+    const day=CH-12;
+    ctx.strokeStyle='#374151'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(BX,day); ctx.lineTo(SCX,day); ctx.stroke();
+    ctx.fillStyle='#374151';
+    ctx.beginPath(); ctx.moveTo(BX,day); ctx.lineTo(BX+9,day-4); ctx.lineTo(BX+9,day+4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(SCX,day); ctx.lineTo(SCX-9,day-4); ctx.lineTo(SCX-9,day+4); ctx.closePath(); ctx.fill();
+    ctx.font='bold 13px DM Mono'; ctx.fillStyle='#374151'; ctx.textAlign='center';
+    ctx.fillText('D  = 1000 mm',(BX+SCX)/2,day-6);
+
+    document.getElementById('d1-readout').style.display='none';
+    return;
+  }
+
+  // ── readout (step 2+) ──
+  if (d1Step >= 2) {
+    document.getElementById('d1-y-val').textContent     = toMm(Math.abs(y_px))+' mm';
+    document.getElementById('d1-r1-val').textContent    = toMm(r1v)+' mm';
+    document.getElementById('d1-r2-val').textContent    = toMm(r2v)+' mm';
+    document.getElementById('d1-delta-val').textContent = toMm(delta_px)+' mm';
+    document.getElementById('d1-readout').style.display = 'flex';
+  } else {
+    document.getElementById('d1-readout').style.display = 'none';
+  }
+
+  // ── STEP 4 handled at end of function after full sim draws ──
+
+  // ── incident waves ──
+  for (let i=0;i<5;i++){
+    ctx.strokeStyle=`rgba(236,72,153,${0.13+0.18*Math.sin(i*1.1)})`; ctx.lineWidth=1.1;
+    ctx.beginPath(); ctx.moveTo(18+i*13,20); ctx.lineTo(18+i*13,CH-26); ctx.stroke();
+  }
+  ctx.fillStyle='#be185d'; ctx.font='13px DM Sans'; ctx.textAlign='center';
+  ctx.fillText('Incident',40,CH-11); ctx.fillText('wave',40,CH-1);
+
+  // ── barrier ──
+  ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=3.5;
+  ctx.beginPath(); ctx.moveTo(BX,18); ctx.lineTo(BX,S1y-7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(BX,S1y+7); ctx.lineTo(BX,S2y-7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(BX,S2y+7); ctx.lineTo(BX,CH-22); ctx.stroke();
+  ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(BX,S2y); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── fringe + screen — 5 bright + 5 dark, equal spacing ──
+  const fringeH = CH - 22 - 18;
+  const bandH = fringeH / 10; // each band same height
+  for (let fy=18;fy<CH-22;fy++){
+    const yf = fy - 18;
+    const inten = Math.pow(Math.cos(Math.PI * yf / bandH / 2 - Math.PI/4), 2);
+    const bv = Math.floor(255 * inten);
+    ctx.fillStyle=`rgb(${bv},${Math.floor(bv*0.88)},${Math.floor(bv*0.08)})`;
+    ctx.fillRect(SCX,fy,22,1);
+  }
+  ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(SCX,18); ctx.lineTo(SCX,CH-22); ctx.stroke();
+
+  // B label below barrier, C label below screen
+ctx.font='bold 17px DM Mono'; ctx.textAlign='center';
+  ctx.fillStyle='#1a3a6b'; ctx.fillText('B', BX, CH-2);
+  ctx.fillStyle='#1a3a6b'; ctx.fillText('C', SCX+11, CH-2);
+
+  // ── d arrow ──
+  const dax=BX-28;
+  ctx.strokeStyle='#dc2626'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(dax,S1y); ctx.lineTo(dax,S2y); ctx.stroke();
+  ctx.fillStyle='#dc2626';
+  [[S1y,1],[S2y,-1]].forEach(([y,dir])=>{
+    ctx.beginPath(); ctx.moveTo(dax,y); ctx.lineTo(dax-3,y+7*dir); ctx.lineTo(dax+3,y+7*dir); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(dax-5,y); ctx.lineTo(dax+5,y); ctx.stroke();
+  });
+  ctx.font='bold 17px DM Mono'; ctx.fillStyle='#dc2626'; ctx.textAlign='right';
+  ctx.fillText('d',dax-5,(S1y+S2y)/2+5);
+
+  // ── D arrow ──
+  const day=CH-10;
+  ctx.strokeStyle='#374151'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(BX,day); ctx.lineTo(SCX,day); ctx.stroke();
+  ctx.fillStyle='#374151';
+  ctx.beginPath(); ctx.moveTo(BX,day); ctx.lineTo(BX+8,day-3); ctx.lineTo(BX+8,day+3); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(SCX,day); ctx.lineTo(SCX-8,day-3); ctx.lineTo(SCX-8,day+3); ctx.closePath(); ctx.fill();
+  ctx.font='bold 17px DM Mono'; ctx.fillStyle='#374151'; ctx.textAlign='center';
+  ctx.fillText('D',(BX+SCX)/2,day-4);
+
+  // ── S1, S2 ──
+  ctx.fillStyle='#1d4ed8'; ctx.beginPath(); ctx.arc(BX,S1y,5,0,Math.PI*2); ctx.fill();
+  ctx.font='bold 17px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='left'; ctx.fillText('S\u2081',BX+8,S1y-8);
+  ctx.fillStyle='#7c3aed'; ctx.beginPath(); ctx.arc(BX,S2y,5,0,Math.PI*2); ctx.fill();
+  ctx.font='bold 17px DM Mono'; ctx.fillStyle='#7c3aed'; ctx.textAlign='left'; ctx.fillText('S\u2082',BX+8,S2y+16);
+
+  // ── STEP 1+ : P, y, axis ──
+  if (d1Step >= 1) {
+    ctx.setLineDash([5,4]); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(BX+4,S1y); ctx.lineTo(SCX,S1y); ctx.stroke();
+    ctx.setLineDash([]);
+    // y arrow — 0.4cm (~15px) right of screen right edge (SCX+22)
+    const yax=SCX+22+15, yDir=Py<S1y?1:-1;
+    if (Math.abs(y_px)>5) {
+      ctx.strokeStyle='#c2410c'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(yax,S1y); ctx.lineTo(yax,Py); ctx.stroke();
+      ctx.fillStyle='#c2410c';
+      ctx.beginPath(); ctx.moveTo(yax,Py); ctx.lineTo(yax-3,Py+6*yDir); ctx.lineTo(yax+3,Py+6*yDir); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(yax,S1y); ctx.lineTo(yax-3,S1y-6*yDir); ctx.lineTo(yax+3,S1y-6*yDir); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(yax-4,S1y); ctx.lineTo(yax+4,S1y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(yax-4,Py); ctx.lineTo(yax+4,Py); ctx.stroke();
+      ctx.font='bold 18px DM Mono'; ctx.fillStyle='#c2410c'; ctx.textAlign='left';
+      ctx.fillText('y',yax+6,(S1y+Py)/2+5);
+    }
+    // P dot — on screen
+    ctx.strokeStyle=d1Dragging?'#f97316':'#c2410c'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(Px,Py,10,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#c2410c'; ctx.beginPath(); ctx.arc(Px,Py,5,0,Math.PI*2); ctx.fill();
+    // P label — 0.4cm right of screen (after y arrow area)
+    ctx.font='bold 17px DM Mono'; ctx.fillStyle='#c2410c'; ctx.textAlign='left';
+    ctx.fillText('P',yax+16,Py+5);
+    ctx.strokeStyle='#c2410c'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(Px,Py-13); ctx.lineTo(Px,Py-21); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(Px-3,Py-18); ctx.lineTo(Px,Py-23); ctx.lineTo(Px+3,Py-18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(Px,Py+13); ctx.lineTo(Px,Py+21); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(Px-3,Py+18); ctx.lineTo(Px,Py+23); ctx.lineTo(Px+3,Py+18); ctx.stroke();
+  }
+
+  // ── STEP 2 only : rays ──
+  if (d1Step === 2) {
+    const a1=Math.atan2(Py-S1y,D_px);
+    ctx.strokeStyle='#1d4ed8'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(Px,Py); ctx.stroke();
+    const r1mx=BX+D_px*0.44, r1my=S1y+(Py-S1y)*0.44;
+    ctx.font='italic bold 17px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='center';
+    ctx.fillText('r\u2081',r1mx+15*Math.sin(a1),r1my-15*Math.cos(a1));
+    const a2=Math.atan2(Py-S2y,D_px);
+    ctx.strokeStyle='#7c3aed'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(Px,Py); ctx.stroke();
+    const r2mx=BX+D_px*0.46, r2my=S2y+(Py-S2y)*0.46;
+    ctx.font='italic bold 17px DM Mono'; ctx.fillStyle='#7c3aed'; ctx.textAlign='center';
+    ctx.fillText('r\u2082',r2mx-15*Math.sin(a2),r2my+15*Math.cos(a2));
+  }
+
+  // ── STEP 3+ : Image 1 style full YDSE — rays solid, only central dashed ──
+  if (d1Step >= 3) {
+    const a2=Math.atan2(Py-S2y,D_px);
+    const cA=Math.cos(a2), sA=Math.sin(a2);
+    const proj=(S1y-S2y)*sA;
+    const Nx=BX+proj*cA, Ny=S2y+proj*sA;
+
+    // only central horizontal dashed line from S1
+    ctx.setLineDash([5,4]); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(BX+4,S1y); ctx.lineTo(SCX,S1y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // (orange bisector dashed removed from step 3 — only in step 2)
+
+    // r1: S1->P solid blue
+    const a1r=Math.atan2(Py-S1y,D_px);
+    ctx.strokeStyle='#1d4ed8'; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(Px,Py); ctx.stroke();
+    ctx.font='italic bold 18px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='center';
+    ctx.fillText('r\u2081',BX+D_px*0.44+15*Math.sin(a1r),S1y+(Py-S1y)*0.44-15*Math.cos(a1r));
+
+    // r2: S2->P solid blue
+    ctx.strokeStyle='#1d4ed8'; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(Px,Py); ctx.stroke();
+    ctx.font='italic bold 18px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='center';
+    ctx.fillText('r\u2082',BX+D_px*0.50-15*Math.sin(a2),S2y+(Py-S2y)*0.50+15*Math.cos(a2));
+
+    // perpendicular S1->N green
+    ctx.strokeStyle='#16a34a'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(Nx,Ny); ctx.stroke();
+    // right angle box at N — inside triangle
+    const sq=7;
+    const ns2L=Math.hypot(BX-Nx,S2y-Ny), ns1L=Math.hypot(BX-Nx,S1y-Ny);
+    const ns2ux=(BX-Nx)/ns2L, ns2uy=(S2y-Ny)/ns2L;
+    const ns1ux=(BX-Nx)/ns1L, ns1uy=(S1y-Ny)/ns1L;
+    ctx.strokeStyle='#374151'; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.moveTo(Nx+sq*ns2ux, Ny+sq*ns2uy);
+    ctx.lineTo(Nx+sq*ns2ux+sq*ns1ux, Ny+sq*ns2uy+sq*ns1uy);
+    ctx.lineTo(Nx+sq*ns1ux, Ny+sq*ns1uy);
+    ctx.stroke();
+
+    // ΔL orange segment S2->N (path difference)
+    ctx.strokeStyle='#f59e0b'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(Nx,Ny); ctx.stroke();
+    // ΔL label — perpendicular offset away from S2 dot, on the right side of segment
+    const segAng = Math.atan2(Ny-S2y, Nx-BX);
+    const perpOffX = Math.sin(segAng)*14;  // perpendicular right
+    const perpOffY = -Math.cos(segAng)*14;
+    const dLpx = BX + 0.55*(Nx-BX) + perpOffX;
+    const dLpy = S2y + 0.55*(Ny-S2y) + perpOffY;
+    ctx.font='bold 16px DM Mono'; ctx.fillStyle='#d97706'; ctx.textAlign='center';
+    ctx.fillText('\u0394L', dLpx, dLpy);
+  }
+
+  // ── STEP 4 : two-phase — dim sim (100 frames) then card only ──
+  if (d1Step >= 4) {
+    d1Step4Frame++;  // increments each draw call (driven by animate loop via P drag or manually)
+
+    const showSim = d1Step4Frame <= 600;
+
+    if (!showSim) {
+      // Phase 2: white canvas + small triangle extraction + card
+      ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,CW,CH);
+
+      const a4=Math.atan2(Py-S2y,D_px);
+      const cA4=Math.cos(a4), sA4=Math.sin(a4);
+      const proj4=(S1y-S2y)*sA4;
+      const Nx4=BX+proj4*cA4, Ny4=S2y+proj4*sA4;
+
+      // barrier with two slits
+      ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=3.5;
+      ctx.beginPath(); ctx.moveTo(BX,18); ctx.lineTo(BX,S1y-7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(BX,S1y+7); ctx.lineTo(BX,S2y-7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(BX,S2y+7); ctx.lineTo(BX,CH-22); ctx.stroke();
+
+      // small triangle on white background — clean extraction
+      ctx.fillStyle='#1d4ed8'; ctx.beginPath(); ctx.arc(BX,S1y,5,0,Math.PI*2); ctx.fill();
+      ctx.font='bold 16px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='left'; ctx.fillText('S\u2081',BX+8,S1y-8);
+      ctx.fillStyle='#7c3aed'; ctx.beginPath(); ctx.arc(BX,S2y,5,0,Math.PI*2); ctx.fill();
+      ctx.font='bold 16px DM Mono'; ctx.fillStyle='#7c3aed'; ctx.textAlign='left'; ctx.fillText('S\u2082',BX+8,S2y+16);
+      // d red side
+      ctx.strokeStyle='#dc2626'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(BX,S2y); ctx.stroke();
+      // green perp S1->N
+      ctx.strokeStyle='#16a34a'; ctx.lineWidth=2.2;
+      ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(Nx4,Ny4); ctx.stroke();
+      // orange ΔL S2->N
+      ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(Nx4,Ny4); ctx.stroke();
+      // right angle box at N — inside triangle
+      // Two sides from N: back toward S2 (orange ray), and toward S1 (green ray)
+      const sq4b=7;
+      // unit vector N→S2 (back along orange)
+      const ns2len=Math.hypot(BX-Nx4, S2y-Ny4);
+      const ns2x=(BX-Nx4)/ns2len, ns2y=(S2y-Ny4)/ns2len;
+      // unit vector N→S1 (back along green)
+      const ns1len=Math.hypot(BX-Nx4, S1y-Ny4);
+      const ns1x=(BX-Nx4)/ns1len, ns1y=(S1y-Ny4)/ns1len;
+      ctx.strokeStyle='#374151'; ctx.lineWidth=1.5;
+      ctx.beginPath();
+      ctx.moveTo(Nx4+sq4b*ns2x, Ny4+sq4b*ns2y);
+      ctx.lineTo(Nx4+sq4b*ns2x+sq4b*ns1x, Ny4+sq4b*ns2y+sq4b*ns1y);
+      ctx.lineTo(Nx4+sq4b*ns1x, Ny4+sq4b*ns1y);
+      ctx.stroke();
+      // ΔL label
+      const sA4ang2=Math.atan2(Ny4-S2y,Nx4-BX);
+      ctx.font='bold 15px DM Mono'; ctx.fillStyle='#d97706'; ctx.textAlign='center';
+      ctx.fillText('\u0394L', BX+(Nx4-BX)*0.55+Math.sin(sA4ang2)*13, S2y+(Ny4-S2y)*0.55-Math.cos(sA4ang2)*13);
+      // dashed connectors to card
+      ctx.strokeStyle='rgba(124,58,237,0.38)'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+      ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(d1BoxX,d1BoxY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(d1BoxX,d1BoxY+224); ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      // Phase 1: dim the full simulation
+      ctx.fillStyle='rgba(255,255,255,0.68)'; ctx.fillRect(0,0,CW,CH);
+
+      const a4=Math.atan2(Py-S2y,D_px);
+      const cA4=Math.cos(a4), sA4=Math.sin(a4);
+      const proj4=(S1y-S2y)*sA4;
+      const Nx4=BX+proj4*cA4, Ny4=S2y+proj4*sA4;
+
+      // un-dimmed small triangle
+      ctx.fillStyle='#1d4ed8'; ctx.beginPath(); ctx.arc(BX,S1y,5,0,Math.PI*2); ctx.fill();
+      ctx.font='bold 16px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='left'; ctx.fillText('S\u2081',BX+8,S1y-8);
+      ctx.fillStyle='#7c3aed'; ctx.beginPath(); ctx.arc(BX,S2y,5,0,Math.PI*2); ctx.fill();
+      ctx.font='bold 16px DM Mono'; ctx.fillStyle='#7c3aed'; ctx.textAlign='left'; ctx.fillText('S\u2082',BX+8,S2y+16);
+      ctx.strokeStyle='#dc2626'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(BX,S2y); ctx.stroke();
+      ctx.strokeStyle='#16a34a'; ctx.lineWidth=2.2;
+      ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(Nx4,Ny4); ctx.stroke();
+      ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(Nx4,Ny4); ctx.stroke();
+      const sq4=7;
+      const n2s2len=Math.hypot(BX-Nx4,S2y-Ny4);
+      const n2s2x=(BX-Nx4)/n2s2len, n2s2y=(S2y-Ny4)/n2s2len;
+      const n2s1len=Math.hypot(BX-Nx4,S1y-Ny4);
+      const n2s1x=(BX-Nx4)/n2s1len, n2s1y=(S1y-Ny4)/n2s1len;
+      ctx.strokeStyle='#374151'; ctx.lineWidth=1.5;
+      ctx.beginPath();
+      ctx.moveTo(Nx4+sq4*n2s2x, Ny4+sq4*n2s2y);
+      ctx.lineTo(Nx4+sq4*n2s2x+sq4*n2s1x, Ny4+sq4*n2s2y+sq4*n2s1y);
+      ctx.lineTo(Nx4+sq4*n2s1x, Ny4+sq4*n2s1y);
+      ctx.stroke();
+      const sA4ang=Math.atan2(Ny4-S2y,Nx4-BX);
+      ctx.font='bold 15px DM Mono'; ctx.fillStyle='#d97706'; ctx.textAlign='center';
+      ctx.fillText('\u0394L', BX+(Nx4-BX)*0.55+Math.sin(sA4ang)*13, S2y+(Ny4-S2y)*0.55-Math.cos(sA4ang)*13);
+
+      // dashed connectors
+      ctx.strokeStyle='rgba(124,58,237,0.38)'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+      ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(d1BoxX,d1BoxY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(d1BoxX,d1BoxY+224); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // card always visible in step 4
+    _drawStep4Card(ctx, CW, CH);
+  }
+
+
+
+}
+
+function _drawStep4Card(ctx, CW, CH) {
+  const bx=d1BoxX, by=d1BoxY, bw=162, bh=224;
+  // shadow
+  ctx.fillStyle='rgba(0,0,0,0.08)';
+  ctx.beginPath(); ctx.roundRect(bx+4,by+4,bw,bh,10); ctx.fill();
+  // white bg
+  ctx.fillStyle='#ffffff'; ctx.strokeStyle='#374151'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.roundRect(bx,by,bw,bh,10); ctx.fill(); ctx.stroke();
+  // drag handle
+  ctx.fillStyle='#d1d5db';
+  for(let i=0;i<3;i++){
+    ctx.beginPath(); ctx.arc(bx+bw/2-10+i*10, by+9, 2, 0, Math.PI*2); ctx.fill();
+  }
+  // Triangle vertices
+  const tpad=20;
+  const tS1x=bx+bw-tpad, tS1y=by+tpad+4;
+  const tS2x=bx+tpad,    tS2y=by+tpad+4+80;
+  const tNx =bx+bw-tpad, tNy =by+tpad+4+80;
+  // light fill
+  ctx.fillStyle='rgba(220,230,255,0.18)';
+  ctx.beginPath(); ctx.moveTo(tS1x,tS1y); ctx.lineTo(tS2x,tS2y); ctx.lineTo(tNx,tNy); ctx.closePath(); ctx.fill();
+  // sides
+  ctx.strokeStyle='#dc2626'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(tS1x,tS1y); ctx.lineTo(tS2x,tS2y); ctx.stroke();
+  ctx.strokeStyle='#f59e0b'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(tS2x,tS2y); ctx.lineTo(tNx,tNy); ctx.stroke();
+  ctx.strokeStyle='#16a34a'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(tS1x,tS1y); ctx.lineTo(tNx,tNy); ctx.stroke();
+  // right angle at N
+  const sqN=7;
+  ctx.strokeStyle='#374151'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(tNx-sqN,tNy); ctx.lineTo(tNx-sqN,tNy-sqN); ctx.lineTo(tNx,tNy-sqN);
+  ctx.stroke();
+  // theta arc at S1
+  const angS1toN2 = Math.PI/2;
+  const angS1toS2b = Math.atan2(tS2y-tS1y, tS2x-tS1x);
+  const arcR1=13;
+  ctx.strokeStyle='#374151'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(tS1x,tS1y,arcR1,angS1toN2,angS1toS2b,false); ctx.stroke();
+  const midA1=(angS1toN2+angS1toS2b)/2;
+  ctx.font='bold 15px DM Mono'; ctx.fillStyle='#374151'; ctx.textAlign='right';
+  ctx.fillText('\u03b8', tS1x+arcR1*1.7*Math.cos(midA1), tS1y+arcR1*1.7*Math.sin(midA1));
+  // theta arc at S2
+  const angS2toN  = Math.atan2(tNy-tS2y, tNx-tS2x);
+  const angS2toS1 = Math.atan2(tS1y-tS2y, tS1x-tS2x);
+  const arcR2=14;
+  ctx.strokeStyle='#374151'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(tS2x,tS2y,arcR2,angS2toS1,angS2toN,false); ctx.stroke();
+  const mid2=angS2toS1+(angS2toN-angS2toS1)*0.5;
+  ctx.font='bold 15px DM Mono'; ctx.fillStyle='#374151'; ctx.textAlign='center';
+  ctx.fillText('\u03b8', tS2x+arcR2*1.5*Math.cos(mid2), tS2y+arcR2*1.5*Math.sin(mid2));
+  // vertex labels
+  ctx.font='bold 16px DM Mono';
+  ctx.fillStyle='#1d4ed8'; ctx.textAlign='left';  ctx.fillText('S\u2081', tS1x+5, tS1y-5);
+  ctx.fillStyle='#dc2626'; ctx.textAlign='right'; ctx.fillText('S\u2082', tS2x-5, tS2y+14);
+  ctx.fillStyle='#374151'; ctx.textAlign='left';  ctx.fillText('N',      tNx+5,  tNy+14);
+  // side labels
+  ctx.font='bold 12px DM Mono';
+  ctx.fillStyle='#dc2626'; ctx.textAlign='center';
+  ctx.fillText('d', (tS1x+tS2x)/2-12, (tS1y+tS2y)/2);
+  ctx.fillStyle='#f59e0b'; ctx.textAlign='center';
+  ctx.fillText('\u0394L', (tS2x+tNx)/2, tS2y+14);
+  // sinθ = ΔL/d
+  const fY1=tNy+45;
+  ctx.font='12.5px DM Mono'; ctx.fillStyle='#1e3a8a'; ctx.textAlign='center';
+  ctx.fillText('sin\u03b8 = \u0394L / d', bx+bw/2, fY1);
+  // green box
+  const fY2=fY1+22;
+  ctx.fillStyle='rgba(240,253,244,0.97)'; ctx.strokeStyle='#16a34a'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.roundRect(bx+10,fY2-2,bw-20,24,6); ctx.fill(); ctx.stroke();
+  ctx.font='bold 13px DM Mono'; ctx.fillStyle='#166534'; ctx.textAlign='center';
+  ctx.fillText('\u0394L = d \u00b7 sin\u03b8', bx+bw/2, fY2+15);
+}
+
+
+// ─── Derivation Stage Slider (Case 2) ────────────────────────
+(function () {
+  const STAGES2 = [
+    { at:0.00, label:'① θ',       step:1 },
+    { at:0.33, label:'② sinθ≈tanθ', step:2 },
+    { at:0.66, label:'③ Δ=d·sinθ', step:3 },
+    { at:1.00, label:'④ Δ=yd/D',   step:4 },
+  ];
+
+  let stageP2 = 0;
+  let stageDragging2 = false;
+  let stageRect2 = null;
+  let stageStartCx2 = 0, stageStartP2 = 0;
+  const STAGE_SPEED2 = 0.6;   // drag sensitivity (lower = slower)
+
+  function getEl2() {
+    return {
+      track: document.getElementById('d2-stage-track'),
+      fill:  document.getElementById('d2-stage-fill'),
+      thumb: document.getElementById('d2-stage-thumb'),
+      tag:   document.getElementById('d2-stage-tag'),
+      row:   document.getElementById('d2-stage-row'),
+    };
+  }
+
+  function setStage2(p) {
+    stageP2 = Math.max(0, Math.min(1, p));
+    const {fill, thumb, tag, row} = getEl2();
+    if (!fill) return;
+    fill.style.width = stageP2*100+'%';
+    thumb.style.left = stageP2*100+'%';
+    const nearest = STAGES2.reduce((a,b) => Math.abs(b.at-stageP2)<Math.abs(a.at-stageP2)?b:a);
+    tag.textContent = nearest.label;
+    setDeriv2Step(nearest.step);
+    if (row) row.querySelectorAll('.build-step-dot').forEach((d,i) => {
+      d.classList.toggle('active', stageP2 >= STAGES2[i].at - 0.01);
+    });
+  }
+
+  window.addEventListener('load', () => {
+    const {track, thumb, row} = getEl2();
+    if (!track) return;
+
+    STAGES2.forEach((s,i) => {
+      const dot = document.createElement('div');
+      dot.className = 'build-step-dot' + (i===0?' active':'');
+      dot.innerHTML = `<span></span><span>${s.label}</span>`;
+      dot.addEventListener('click', () => setStage2(s.at));
+      row.appendChild(dot);
+    });
+
+    function startDrag2(e) {
+      stageDragging2 = true;
+      stageRect2 = track.getBoundingClientRect();
+      thumb.classList.add('dragging');
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      if (e.target === track) {
+        setStage2(Math.max(0, Math.min(1, (cx - stageRect2.left) / stageRect2.width)));
+      }
+      stageStartCx2 = cx;
+      stageStartP2 = stageP2;
+      e.preventDefault();
+    }
+    function onMove2(e) {
+      if (!stageDragging2 || !stageRect2) return;
+      e.preventDefault();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const dx = cx - stageStartCx2;
+      setStage2(Math.max(0, Math.min(1, stageStartP2 + dx / stageRect2.width)));
+    }
+    function onUp2() {
+      if (!stageDragging2) return;
+      stageDragging2 = false;
+      stageRect2 = null;
+      thumb.classList.remove('dragging');
+      const nearest = STAGES2.reduce((a,b) => Math.abs(b.at-stageP2)<Math.abs(a.at-stageP2)?b:a);
+      setStage2(nearest.at);
+    }
+
+    thumb.addEventListener('mousedown', startDrag2);
+    thumb.addEventListener('touchstart', startDrag2, {passive:false});
+    track.addEventListener('mousedown', startDrag2);
+    track.addEventListener('touchstart', startDrag2, {passive:false});
+    document.addEventListener('mousemove', onMove2);
+    document.addEventListener('touchmove', onMove2, {passive:false});
+    document.addEventListener('mouseup', onUp2);
+    document.addEventListener('touchend', onUp2);
+  });
+})();
+
+// ─── Derivation Canvas 2 — Step-aware YDSE simulation ────────
+function drawDeriv2() {
+  const c = document.getElementById('cvs-deriv2');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = 750, H = 350;
+  c.height = H;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  const BX=115, SCX=430, S1y=145, S2y=145+89;
+  const D_px=SCX-BX, d_px=S2y-S1y;
+  const Py=S1y + d2PyOffset, Px=SCX;
+  const a1=Math.atan2(Py-S1y, D_px);
+  const a2=Math.atan2(Py-S2y, D_px);
+
+  // foot of perp from S1 onto S2→P ray
+  const cosA=Math.cos(a2), sinA=Math.sin(a2);
+  const vx=BX-BX, vy=S1y-S2y;
+  const projN=vx*cosA+vy*sinA;
+  const Nx=BX+projN*cosA, Ny=S2y+projN*sinA;
+
+  const dim = (alpha) => { ctx.fillStyle=`rgba(255,255,255,${alpha})`; ctx.fillRect(0,0,W,H); };
+
+  // ── Incident waves ──
+  for(let i=0;i<5;i++){
+    ctx.strokeStyle=`rgba(236,72,153,${0.12+0.13*Math.sin(i*1.1)})`; ctx.lineWidth=1.1;
+    ctx.beginPath(); ctx.moveTo(18+i*12,16); ctx.lineTo(18+i*12,H-26); ctx.stroke();
+  }
+  ctx.fillStyle='#be185d'; ctx.font='13px DM Sans'; ctx.textAlign='center';
+  ctx.fillText('Incident',44,H-12); ctx.fillText('wave',44,H-2);
+
+  // ── Barrier B ──
+  ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=3.5;
+  ctx.beginPath(); ctx.moveTo(BX,14); ctx.lineTo(BX,S1y-7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(BX,S1y+7); ctx.lineTo(BX,S2y-7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(BX,S2y+7); ctx.lineTo(BX,H-26); ctx.stroke();
+  if (!(d2Step===1 && d2S1Phase>=2)) {
+    ctx.font='bold 15px DM Mono'; ctx.fillStyle='#1a3a6b'; ctx.textAlign='center';
+    ctx.fillText('B',BX,H-12);
+  }
+
+  // ── Screen C with fringes — 5 bright + 5 dark equal bands ──
+  const fH2 = H-26-14;
+  const bH2 = fH2/10;
+  for(let fy=14;fy<H-26;fy++){
+    const yf=fy-14;
+    const inten=Math.pow(Math.cos(Math.PI*yf/bH2/2 - Math.PI/4),2);
+    const bv=Math.floor(255*inten);
+    ctx.fillStyle=`rgb(${bv},${Math.floor(bv*0.88)},${Math.floor(bv*0.08)})`;
+    ctx.fillRect(SCX,fy,22,1);
+  }
+  ctx.strokeStyle='#1a3a6b'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(SCX,14); ctx.lineTo(SCX,H-26); ctx.stroke();
+  if (!(d2Step===1 && d2S1Phase>=2)) {
+    ctx.font='bold 15px DM Mono'; ctx.fillStyle='#1a3a6b'; ctx.textAlign='center';
+    ctx.fillText('C',SCX+7,H-12);
+  }
+
+  // ── D arrow — show in phase 1 only, hidden in phase 2/3 (triangle shows D) ──
+  if (!(d2Step===1 && d2S1Phase>=2)) {
+    const day=H-14;
+    ctx.strokeStyle = d2Step===1||d2Step===4 ? '#2563eb' : '#374151';
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(BX,day); ctx.lineTo(SCX,day); ctx.stroke();
+    ctx.fillStyle=ctx.strokeStyle;
+    ctx.beginPath(); ctx.moveTo(BX,day); ctx.lineTo(BX+8,day-3); ctx.lineTo(BX+8,day+3); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(SCX,day); ctx.lineTo(SCX-8,day-3); ctx.lineTo(SCX-8,day+3); ctx.closePath(); ctx.fill();
+    ctx.font = d2Step===1||d2Step===4 ? 'bold 18px DM Mono' : 'bold 16px DM Mono';
+    ctx.fillStyle = d2Step===1||d2Step===4 ? '#2563eb' : '#374151';
+    ctx.textAlign='center';
+    ctx.fillText(d2Step===2 ? 'D = 1000 mm' : 'D',(BX+SCX)/2,day-6);
+  }
+
+  // ── S1 S2 dots ──
+  ctx.fillStyle='#1d4ed8'; ctx.beginPath(); ctx.arc(BX,S1y,5,0,Math.PI*2); ctx.fill();
+  ctx.font='bold 16px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='left'; ctx.fillText('S₁',BX+8,S1y-8);
+  ctx.fillStyle='#7c3aed'; ctx.beginPath(); ctx.arc(BX,S2y,5,0,Math.PI*2); ctx.fill();
+  ctx.font='bold 16px DM Mono'; ctx.fillStyle='#7c3aed'; ctx.textAlign='left'; ctx.fillText('S₂',BX+8,S2y+14);
+
+  // ── d arrow ──
+  const dax=BX-26;
+  ctx.strokeStyle='#dc2626'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(dax,S1y); ctx.lineTo(dax,S2y); ctx.stroke();
+  ctx.fillStyle='#dc2626';
+  [[S1y,1],[S2y,-1]].forEach(([y,dir])=>{
+    ctx.beginPath(); ctx.moveTo(dax,y); ctx.lineTo(dax-3,y+7*dir); ctx.lineTo(dax+3,y+7*dir); ctx.closePath(); ctx.fill();
+  });
+  ctx.font='bold 16px DM Mono'; ctx.fillStyle='#dc2626'; ctx.textAlign='right';
+  ctx.fillText(d2Step===2 ? 'd = 0.5 mm' : 'd', dax-3,(S1y+S2y)/2+4);
+
+  // ── Horizontal dashed axis from S1 ──
+  ctx.setLineDash([5,4]); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(BX+4,S1y); ctx.lineTo(SCX,S1y); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── STEP 2: show parallel rays dashed — clipped to screen (SCX) ──
+  if (d2Step === 2) {
+    const endY1 = S1y + Math.tan(a1)*D_px;
+    const endY2 = S2y + Math.tan(a2)*D_px;
+    ctx.setLineDash([8,5]);
+    ctx.strokeStyle='rgba(29,78,216,0.6)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(SCX,endY1); ctx.stroke();
+    ctx.strokeStyle='rgba(124,58,237,0.22)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(SCX,endY2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // θ arc at S1
+    const tA2s=Math.min(a1,0), tB2s=Math.max(a1,0);
+
+    // ── highlight right triangle: S1 → (SCX,S1y) → P ──
+    ctx.fillStyle='rgba(253,230,138,0.35)';
+    ctx.beginPath();
+    ctx.moveTo(BX,S1y); ctx.lineTo(SCX,S1y); ctx.lineTo(SCX,endY1); ctx.closePath();
+    ctx.fill();
+    // horizontal side (D)
+    ctx.strokeStyle='rgba(37,99,235,0.5)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(SCX,S1y); ctx.stroke();
+    // vertical side (y)
+    ctx.strokeStyle='rgba(194,65,12,0.5)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(SCX,S1y); ctx.lineTo(SCX,endY1); ctx.stroke();
+    // right angle box at (SCX, S1y)
+    const sqT2=7, goUp2=endY1<S1y;
+    ctx.strokeStyle='#374151'; ctx.lineWidth=1.2;
+    ctx.beginPath();
+    ctx.moveTo(SCX-sqT2,S1y);
+    ctx.lineTo(SCX-sqT2,S1y+(goUp2?-sqT2:sqT2));
+    ctx.lineTo(SCX,S1y+(goUp2?-sqT2:sqT2));
+    ctx.stroke();
+    ctx.strokeStyle='#374151'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(BX,S1y,22,tA2s,tB2s); ctx.stroke();
+    const tMid2s=(tA2s+tB2s)/2;
+    ctx.font='bold 15px DM Mono'; ctx.fillStyle='#374151'; ctx.textAlign='left';
+    ctx.fillText('\u03b8', BX+22*1.7*Math.cos(tMid2s)+2, S1y+22*1.7*Math.sin(tMid2s)+3);
+
+    // P dot on screen
+    const Pmid3 = (endY1+endY2)/2;
+    ctx.strokeStyle='#c2410c'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.arc(SCX,Pmid3,9,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#c2410c'; ctx.beginPath(); ctx.arc(SCX,Pmid3,5,0,Math.PI*2); ctx.fill();
+
+    // y arrow — 0.5cm (19px) right of screen
+    const yax2b=SCX+22+5;
+    const yDir2b=Pmid3<S1y?1:-1;
+    ctx.strokeStyle='#c2410c'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(yax2b,S1y); ctx.lineTo(yax2b,Pmid3); ctx.stroke();
+    ctx.fillStyle='#c2410c';
+    ctx.beginPath(); ctx.moveTo(yax2b,Pmid3); ctx.lineTo(yax2b-3,Pmid3+6*yDir2b); ctx.lineTo(yax2b+3,Pmid3+6*yDir2b); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(yax2b,S1y); ctx.lineTo(yax2b-3,S1y-6*yDir2b); ctx.lineTo(yax2b+3,S1y-6*yDir2b); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(yax2b-4,S1y); ctx.lineTo(yax2b+4,S1y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(yax2b-4,Pmid3); ctx.lineTo(yax2b+4,Pmid3); ctx.stroke();
+    // P and y labels
+    const pLx=yax2b+5;
+    ctx.font='bold 16px DM Mono'; ctx.fillStyle='#c2410c'; ctx.textAlign='left';
+    ctx.fillText('P',pLx,(Pmid3<S1y?Pmid3-8:Pmid3+14));
+    ctx.fillText('y',pLx+2,(S1y+Pmid3)/2+4);
+
+    // annotation box
+    ctx.font='bold 9.5px DM Mono';
+    const t1='D \u226b d  \u2192  rays \u2248 parallel', t2='sin \u03b8 \u2248 tan \u03b8 = y/D';
+    const bw2=Math.max(ctx.measureText(t1).width,ctx.measureText(t2).width)+22;
+    ctx.fillStyle='rgba(239,246,255,0.97)'; ctx.strokeStyle='#2563eb'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.roundRect(SCX+22+22.68,16,bw2,32,6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#1e3a8a'; ctx.textAlign='left';
+    ctx.fillText(t1,SCX+22+22.68+8,27);
+    ctx.fillText(t2,SCX+22+22.68+8,41);
+    return;
+  }
+
+
+  // ── STEP 1 phase check ──
+  if (d2Step === 1 && d2S1Phase === 1) {
+    // Phase 1 (0-30s): basic diagram — r₁ orange, r₂ dimmed, no triangle
+    // (continue to draw everything below normally — triangle block skipped)
+  }
+
+  if (d2Step === 1 && d2S1Phase >= 2) {
+    // Phase 2 (30s-1min): highlight right triangle for tan θ = y/D
+    // light fill: S1 → (SCX,S1y) → P
+    ctx.fillStyle='rgba(253,230,138,0.38)';
+    ctx.beginPath();
+    ctx.moveTo(BX,S1y); ctx.lineTo(SCX,S1y); ctx.lineTo(SCX,Py); ctx.closePath();
+    ctx.fill();
+    // horizontal side (adjacent) — blue dashed
+    ctx.setLineDash([6,4]); ctx.strokeStyle='#2563eb'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(SCX,S1y); ctx.stroke();
+    ctx.setLineDash([]);
+    // right angle box at (SCX, S1y)
+    const sqT=8, goUp=Py<S1y;
+    ctx.strokeStyle='#374151'; ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(SCX-sqT,S1y); ctx.lineTo(SCX-sqT,S1y+(goUp?-sqT:sqT));
+    ctx.lineTo(SCX,S1y+(goUp?-sqT:sqT)); ctx.stroke();
+    // vertical side (opposite) — orange, separate from y arrow
+    ctx.strokeStyle='#f59e0b'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(SCX,S1y); ctx.lineTo(SCX,Py); ctx.stroke();
+    // "D" label on horizontal — center, below line
+    ctx.font='bold 16px DM Mono'; ctx.fillStyle='#2563eb'; ctx.textAlign='center';
+    const dLy = Py<S1y ? S1y+16 : S1y-8;
+    ctx.fillText('D',(BX+SCX)/2, dLy);
+    // no inner y label — y arrow outside already shows y
+  }
+
+  // ── Orange bisector — dim in phase 2, hide in phase 3 ──
+  if ((d2Step === 1 && d2S1Phase === 1) || (d2Step === 1 && d2S1Phase === 2) || d2Step === 4) {
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle = (d2Step===1 && d2S1Phase===2) ? 'rgba(230,126,34,0.50)'
+                    : (d2Step===4 && d2S4Phase>=2) ? 'rgba(230,126,34,0.18)'
+                    : '#e67e22';
+    ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(BX,(S1y+S2y)/2); ctx.lineTo(SCX,Py); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ── r₁ S1→P ──
+  const r1col = d2Step===1 ? '#f59e0b' : '#1d4ed8';
+  ctx.strokeStyle=r1col; ctx.lineWidth = d2Step===1 ? 2.5 : 2;
+  ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(Px,Py); ctx.stroke();
+  ctx.font='italic bold 17px DM Mono'; ctx.fillStyle=r1col; ctx.textAlign='center';
+  ctx.fillText('r₁',BX+D_px*0.44+14*Math.sin(a1),S1y+(Py-S1y)*0.44-14*Math.cos(a1));
+
+  // ── r₂ S2→P — dimmed in s1p2, hidden in s1p3, very light in s4p2 ──
+  if (!(d2Step===1 && d2S1Phase===3)) {
+    const r2col = (d2Step===1 && d2S1Phase===2) ? 'rgba(29,78,216,0.50)'
+                : (d2Step===4 && d2S4Phase>=2)   ? 'rgba(29,78,216,0.18)'
+                : '#1d4ed8';
+    ctx.strokeStyle=r2col; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(Px,Py); ctx.stroke();
+    if (!(d2Step===1 && (d2S1Phase===2||d2S1Phase===3)) && !(d2Step===4 && d2S4Phase>=2)) {
+      ctx.font='italic bold 17px DM Mono'; ctx.fillStyle='#1d4ed8'; ctx.textAlign='center';
+      ctx.fillText('r₂',BX+D_px*0.50-14*Math.sin(a2),S2y+(Py-S2y)*0.50+14*Math.cos(a2));
+    }
+  }
+
+  // ── θ arc drawn after formula box (see end of function) ──
+
+  // ── STEP 3+: perpendicular + Δ segment ──
+  if (d2Step >= 3) {
+    // green perp S1→N
+    ctx.strokeStyle= d2Step===3 ? '#16a34a' : '#94a3b8';
+    ctx.lineWidth = d2Step===3 ? 2.2 : 1.5;
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(Nx,Ny); ctx.stroke();
+    // right angle at N
+    const sqN=6;
+    const ns2l=Math.hypot(BX-Nx,S2y-Ny), ns1l=Math.hypot(BX-Nx,S1y-Ny);
+    const nx2=(BX-Nx)/ns2l, ny2=(S2y-Ny)/ns2l;
+    const nx1=(BX-Nx)/ns1l, ny1=(S1y-Ny)/ns1l;
+    ctx.strokeStyle= d2Step===3 ? '#374151' : '#b0b0b0'; ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(Nx+sqN*nx2,Ny+sqN*ny2);
+    ctx.lineTo(Nx+sqN*nx2+sqN*nx1,Ny+sqN*ny2+sqN*ny1);
+    ctx.lineTo(Nx+sqN*nx1,Ny+sqN*ny1); ctx.stroke();
+    // Δ segment S2→N orange
+    ctx.strokeStyle= d2Step===3 ? '#f59e0b' : '#94a3b8'; ctx.lineWidth= d2Step===3 ? 3 : 1.5;
+    ctx.beginPath(); ctx.moveTo(BX,S2y); ctx.lineTo(Nx,Ny); ctx.stroke();
+    if (d2Step===3) {
+      ctx.font='bold 16px DM Mono'; ctx.fillStyle='#d97706'; ctx.textAlign='center';
+      const sAng=Math.atan2(Ny-S2y,Nx-BX);
+      ctx.fillText('Δ',BX+(Nx-BX)*0.5+Math.sin(sAng)*12,S2y+(Ny-S2y)*0.5-Math.cos(sAng)*12);
+      // N label
+      ctx.font='bold 15px DM Mono'; ctx.fillStyle='#16a34a'; ctx.textAlign='left';
+      ctx.fillText('N',Nx+6,Ny+4);
+    }
+  }
+
+  // ── y arrow — 0.6cm (~23px) right of screen edge ──
+  const yax2=SCX+22+23;
+  const yDir2=Py<S1y?1:-1;
+  const yCol2 = (d2Step===1||d2Step===4) ? '#f59e0b' : '#c2410c';
+  ctx.strokeStyle=yCol2; ctx.lineWidth=(d2Step===1||d2Step===4)?2.2:1.5;
+  ctx.beginPath(); ctx.moveTo(yax2,S1y); ctx.lineTo(yax2,Py); ctx.stroke();
+  ctx.fillStyle=yCol2;
+  ctx.beginPath(); ctx.moveTo(yax2,Py); ctx.lineTo(yax2-3,Py+6*yDir2); ctx.lineTo(yax2+3,Py+6*yDir2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(yax2,S1y); ctx.lineTo(yax2-3,S1y-6*yDir2); ctx.lineTo(yax2+3,S1y-6*yDir2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(yax2-4,S1y); ctx.lineTo(yax2+4,S1y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(yax2-4,Py); ctx.lineTo(yax2+4,Py); ctx.stroke();
+  ctx.font=(d2Step===1||d2Step===4)?'bold 14px DM Mono':'bold 12px DM Mono';
+  ctx.fillStyle=yCol2; ctx.textAlign='left';
+  ctx.fillText('y',yax2+5,(S1y+Py)/2+4);
+
+  // ── P dot ──
+  ctx.strokeStyle='#c2410c'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.arc(Px,Py,9,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='#c2410c'; ctx.beginPath(); ctx.arc(Px,Py,5,0,Math.PI*2); ctx.fill();
+  ctx.font='bold 16px DM Mono'; ctx.fillStyle='#c2410c'; ctx.textAlign='left';
+  ctx.fillText('P',yax2+16,Py+4);
+  // drag arrows
+  ctx.strokeStyle='#c2410c'; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.moveTo(Px,Py-12); ctx.lineTo(Px,Py-19); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(Px-3,Py-16); ctx.lineTo(Px,Py-21); ctx.lineTo(Px+3,Py-16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(Px,Py+12); ctx.lineTo(Px,Py+19); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(Px-3,Py+16); ctx.lineTo(Px,Py+21); ctx.lineTo(Px+3,Py+16); ctx.stroke();
+
+  // ── Formula annotation box per step ──
+  const fboxMap = {
+    1: { lines:['tan θ = y / D','(opposite / adjacent)'], col:'#1e3a8a', bg:'rgba(239,246,255,0.97)', bc:'#2563eb' },
+    3: { lines:['sin θ = Δ / d','⟹  Δ = d · sin θ'],      col:'#166534', bg:'rgba(240,253,244,0.97)', bc:'#16a34a' },
+  };
+  const fbox = fboxMap[d2Step] || null;
+  if (fbox) {
+    ctx.font='bold 11px DM Mono';
+    const w1 = ctx.measureText(fbox.lines[0]).width;
+    const w2 = ctx.measureText(fbox.lines[1]).width;
+    const bw = Math.max(w1, w2) + 16;
+    const bh = 34;
+    const boxx = SCX + 22 + 22.68;
+    const boxy = 16;
+    ctx.fillStyle=fbox.bg; ctx.strokeStyle=fbox.bc; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.roundRect(boxx, boxy, bw, bh, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=fbox.col; ctx.textAlign='left';
+    ctx.fillText(fbox.lines[0], boxx+8, boxy+13);
+    ctx.fillText(fbox.lines[1], boxx+8, boxy+26);
+  }
+
+  // ── STEP 4: green formula box top-left ──
+  if (d2Step === 4) {
+    ctx.font='bold 9.5px DM Mono';
+    const gl1='\u0394L = d\u00b7sin\u03b8 = d\u00b7tan\u03b8 = d\u00b7y/D';
+    const gl2='\u2234  \u0394L = dy/D';
+    const gw=Math.max(ctx.measureText(gl1).width,ctx.measureText(gl2).width)+18;
+    ctx.fillStyle='rgba(240,253,244,0.97)'; ctx.strokeStyle='#16a34a'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.roundRect(SCX+22+22.68,16,gw,32,6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#166534'; ctx.textAlign='left';
+    ctx.fillText(gl1, SCX+22+22.68+7, 28);
+    ctx.fillText(gl2, SCX+22+22.68+7, 42);
+  }
+
+  // ── STEP 4 PHASE 2: dim lines, highlight S1→P triangle only ──
+  if (d2Step === 4 && d2S4Phase >= 2) {
+    // triangle fill
+    ctx.fillStyle='rgba(253,230,138,0.42)';
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(SCX,S1y); ctx.lineTo(SCX,Py); ctx.closePath(); ctx.fill();
+    // horizontal D side
+    ctx.strokeStyle='rgba(37,99,235,0.75)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(BX,S1y); ctx.lineTo(SCX,S1y); ctx.stroke();
+    // vertical y side
+    ctx.strokeStyle='rgba(194,65,12,0.75)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(SCX,S1y); ctx.lineTo(SCX,Py); ctx.stroke();
+    // right angle box at (SCX, S1y)
+    const sqC=8, goUpC=Py<S1y;
+    ctx.strokeStyle='#374151'; ctx.lineWidth=1.4;
+    ctx.beginPath();
+    ctx.moveTo(SCX-sqC,S1y); ctx.lineTo(SCX-sqC,S1y+(goUpC?-sqC:sqC)); ctx.lineTo(SCX,S1y+(goUpC?-sqC:sqC)); ctx.stroke();
+  }
+  if (d2Step !== 2) {
+    const tA2=Math.min(a1,0), tB2=Math.max(a1,0);
+    const tCol2 = d2Step===1 ? '#f59e0b' : '#374151';
+    const arcR2 = 20;
+    ctx.strokeStyle=tCol2; ctx.lineWidth = d2Step===1 ? 2 : 1.5;
+    ctx.beginPath(); ctx.arc(BX,S1y,arcR2,tA2,tB2); ctx.stroke();
+    // θ label — positioned close to horizontal (away from r₁), no white bg
+    const labelAng = tA2 * 0.2;
+    const lx2 = BX + (arcR2+12)*Math.cos(labelAng) + 3;
+    const ly2 = S1y + (arcR2+12)*Math.sin(labelAng) + 3;
+    ctx.font = 'bold 15px DM Mono';
+    ctx.fillStyle = tCol2; ctx.textAlign='left';
+    ctx.fillText('θ', lx2, ly2);
+  }
+}
+
+window.onload = () => {
+  animate();
+  setDerivStep(0);
+  setDeriv2Step(1);
+  showView('simulation');
+  switchTab(1);
+  setTimeout(() => { drawDeriv1(); drawDeriv2(); }, 100);
+
+  // ── Drag P on deriv2 canvas ──
+  const dc2 = document.getElementById('cvs-deriv2');
+  let d2Dragging = false, d2DragSY = 0, d2DragOff = 0;
+
+  function d2GetCanvasY(clientY) {
+    const rect = dc2.getBoundingClientRect();
+    return (clientY - rect.top) * (350 / rect.height);
+  }
+  function d2HitP(clientY) {
+    const S1y = 145;
+    const Py = S1y + d2PyOffset;
+    const cy = d2GetCanvasY(clientY);
+    return Math.abs(cy - Py) < 25;
+  }
+  function d2HitPX(clientX, clientY) {
+    const rect = dc2.getBoundingClientRect();
+    const cx = (clientX - rect.left) * (700 / rect.width);
+    const SCX = 430;
+    return Math.abs(cx - SCX) < 25 && d2HitP(clientY);
+  }
+
+  dc2.addEventListener('mousedown', e => {
+    if (d2HitPX(e.clientX, e.clientY)) {
+      d2Dragging = true; d2DragSY = d2GetCanvasY(e.clientY); d2DragOff = d2PyOffset;
+      e.preventDefault();
+    }
+  });
+  dc2.addEventListener('touchstart', e => {
+    if (d2HitPX(e.touches[0].clientX, e.touches[0].clientY)) {
+      d2Dragging = true; d2DragSY = d2GetCanvasY(e.touches[0].clientY); d2DragOff = d2PyOffset;
+      e.preventDefault();
+    }
+  }, {passive:false});
+  document.addEventListener('mousemove', e => {
+    if (!d2Dragging) return;
+    d2PyOffset = Math.max(-150, Math.min(220, Math.round(d2DragOff + (d2GetCanvasY(e.clientY) - d2DragSY))));
+    drawDeriv2();
+  });
+  document.addEventListener('touchmove', e => {
+    if (!d2Dragging) return;
+    e.preventDefault();
+    d2PyOffset = Math.max(-150, Math.min(220, Math.round(d2DragOff + (d2GetCanvasY(e.touches[0].clientY) - d2DragSY))));
+    drawDeriv2();
+  }, {passive:false});
+  const D2_FRINGES = [-115.5, -53.5, 8.5, 70.5, 132.5];
+  function d2SnapFringe() {
+    if (!d2Dragging) return;
+    let best = D2_FRINGES[0];
+    for (const f of D2_FRINGES)
+      if (Math.abs(f - d2PyOffset) < Math.abs(best - d2PyOffset)) best = f;
+    d2PyOffset = best;
+    drawDeriv2();
+  }
+  document.addEventListener('mouseup',  () => { d2SnapFringe(); d2Dragging = false; });
+  document.addEventListener('touchend', () => { d2SnapFringe(); d2Dragging = false; });
+  dc2.addEventListener('mousemove', e => {
+    dc2.style.cursor = d2HitPX(e.clientX, e.clientY) ? 'ns-resize' :
+      (d2Step===4 && d2S4Phase>=2 && d2HitCard2(e.clientX,e.clientY)) ? 'grab' : 'default';
+  });
+
+  // ── Click center white area in step 4 → toggle triangle highlight ──
+  dc2.addEventListener('click', e => {
+    if (d2Step === 4 && !d2HitPX(e.clientX, e.clientY)) {
+      if (d2S4Ticker) { clearInterval(d2S4Ticker); d2S4Ticker = null; }
+      d2S4Phase = d2S4Phase >= 2 ? 1 : 2;
+      drawDeriv2();
+    }
+  });
+  let d2CardDrag=false, d2CardSX=0, d2CardSY=0;
+  function d2HitCard2(clientX,clientY){
+    if(d2Step!==4||d2S4Phase<2) return false;
+    const rect=dc2.getBoundingClientRect();
+    const x=(clientX-rect.left)*(700/rect.width), y=(clientY-rect.top)*(430/rect.height);
+    return x>=d2CardX&&x<=d2CardX+220&&y>=d2CardY&&y<=d2CardY+128;
+  }
+  function d2GetXY2(clientX,clientY){
+    const rect=dc2.getBoundingClientRect();
+    return {x:(clientX-rect.left)*(700/rect.width), y:(clientY-rect.top)*(430/rect.height)};
+  }
+  dc2.addEventListener('mousedown',e=>{
+    if(d2HitCard2(e.clientX,e.clientY)&&!d2HitPX(e.clientX,e.clientY)){
+      d2CardDrag=true;
+      const {x,y}=d2GetXY2(e.clientX,e.clientY);
+      d2CardSX=x-d2CardX; d2CardSY=y-d2CardY;
+      dc2.style.cursor='grabbing'; e.preventDefault();
+    }
+  });
+  dc2.addEventListener('touchstart',e=>{
+    if(d2HitCard2(e.touches[0].clientX,e.touches[0].clientY)){
+      d2CardDrag=true;
+      const {x,y}=d2GetXY2(e.touches[0].clientX,e.touches[0].clientY);
+      d2CardSX=x-d2CardX; d2CardSY=y-d2CardY; e.preventDefault();
+    }
+  },{passive:false});
+  document.addEventListener('mousemove',e=>{
+    if(!d2CardDrag) return;
+    const {x,y}=d2GetXY2(e.clientX,e.clientY);
+    d2CardX=Math.max(0,Math.min(560-220,x-d2CardSX));
+    d2CardY=Math.max(0,Math.min(310-128,y-d2CardSY));
+    drawDeriv2();
+  });
+  document.addEventListener('touchmove',e=>{
+    if(!d2CardDrag) return; e.preventDefault();
+    const {x,y}=d2GetXY2(e.touches[0].clientX,e.touches[0].clientY);
+    d2CardX=Math.max(0,Math.min(560-220,x-d2CardSX));
+    d2CardY=Math.max(0,Math.min(310-128,y-d2CardSY));
+    drawDeriv2();
+  },{passive:false});
+  document.addEventListener('mouseup',()=>{d2CardDrag=false; d2Dragging=false; dc2.style.cursor='default';});
+  document.addEventListener('touchend',()=>{d2CardDrag=false; d2Dragging=false;});
+
+  // ── Drag P on derivation canvas ──
+  const dc = document.getElementById('cvs-deriv1');
+  function d1HitP(x, y) {
+    const rect = dc.getBoundingClientRect();
+    const scaleY = 350 / rect.height;
+    const scaleX = 700 / rect.width;
+    const S1y = 145, SCX = 430;
+    const Py = S1y + d1PyOffset;
+    const cx2 = (x - rect.left) * scaleX;
+    const cy2 = (y - rect.top)  * scaleY;
+    return Math.hypot(cx2 - SCX, cy2 - Py) < 25;
+  }
+  function d1GetY(clientY) {
+    const rect = dc.getBoundingClientRect();
+    return (clientY - rect.top) * (350 / rect.height);
+  }
+  dc.addEventListener('mousedown', e => {
+    if (d1HitP(e.clientX, e.clientY)) {
+      d1Dragging = true; d1DragStartY = d1GetY(e.clientY); d1DragStartOff = d1PyOffset; e.preventDefault();
+    }
+  });
+  dc.addEventListener('touchstart', e => {
+    if (d1HitP(e.touches[0].clientX, e.touches[0].clientY)) {
+      d1Dragging = true; d1DragStartY = d1GetY(e.touches[0].clientY); d1DragStartOff = d1PyOffset; e.preventDefault();
+    }
+  }, {passive:false});
+  document.addEventListener('mousemove', e => {
+    if (!d1Dragging) return;
+    d1PyOffset = Math.max(-150, Math.min(220, Math.round(d1DragStartOff + (d1GetY(e.clientY) - d1DragStartY))));
+    drawDeriv1();
+  });
+  document.addEventListener('touchmove', e => {
+    if (!d1Dragging) return;
+    e.preventDefault();
+    d1PyOffset = Math.max(-150, Math.min(220, Math.round(d1DragStartOff + (d1GetY(e.touches[0].clientY) - d1DragStartY))));
+    drawDeriv1();
+  }, {passive:false});
+  const D1_FRINGES = [-111.5, -49.5, 12.5, 74.5, 136.5];
+  function d1SnapFringe() {
+    if (!d1Dragging) return;
+    let best = D1_FRINGES[0];
+    for (const f of D1_FRINGES)
+      if (Math.abs(f - d1PyOffset) < Math.abs(best - d1PyOffset)) best = f;
+    d1PyOffset = best;
+    drawDeriv1();
+  }
+  document.addEventListener('mouseup',  () => { d1SnapFringe(); d1Dragging = false; });
+  document.addEventListener('touchend', () => { d1SnapFringe(); d1Dragging = false; });
+  dc.addEventListener('mousemove', e => {
+    if (d1BoxDragging) return;
+    if (d1HitP(e.clientX, e.clientY)) dc.style.cursor='ns-resize';
+    else if (d1Step>=4 && d1HitBox(e.clientX,e.clientY)) dc.style.cursor='grab';
+    else dc.style.cursor='default';
+  });
+
+  // ── Drag box (step 4) ──
+  function d1GetXY(clientX, clientY) {
+    const rect = dc.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) * (700 / rect.width),
+      y: (clientY - rect.top)  * (430 / rect.height)
+    };
+  }
+  function d1HitBox(clientX, clientY) {
+    if (d1Step < 4) return false;
+    const {x,y} = d1GetXY(clientX, clientY);
+    // d1BoxX, d1BoxY are already in 700x430 coordinates
+    return x >= d1BoxX && x <= d1BoxX+162 && y >= d1BoxY && y <= d1BoxY+224;
+  }
+  function d1GetXY(clientX, clientY) {
+    const rect = dc.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) * (700 / rect.width),
+      y: (clientY - rect.top)  * (430 / rect.height)
+    };
+  }
+  dc.addEventListener('mousedown', e => {
+    if (d1HitBox(e.clientX, e.clientY) && !d1HitP(e.clientX, e.clientY)) {
+      d1BoxDragging = true;
+      const {x,y} = d1GetXY(e.clientX, e.clientY);
+      d1BoxDragSX = x - d1BoxX; d1BoxDragSY = y - d1BoxY;
+      dc.style.cursor = 'grabbing';
+      e.preventDefault();
+    }
+  });
+  dc.addEventListener('touchstart', e => {
+    if (d1HitBox(e.touches[0].clientX, e.touches[0].clientY) && !d1HitP(e.touches[0].clientX, e.touches[0].clientY)) {
+      d1BoxDragging = true;
+      const {x,y} = d1GetXY(e.touches[0].clientX, e.touches[0].clientY);
+      d1BoxDragSX = x - d1BoxX; d1BoxDragSY = y - d1BoxY;
+      e.preventDefault();
+    }
+  }, {passive:false});
+  document.addEventListener('mousemove', e => {
+    if (!d1BoxDragging) return;
+    const {x,y} = d1GetXY(e.clientX, e.clientY);
+    d1BoxX = Math.max(0, Math.min(560-162, x - d1BoxDragSX));
+    d1BoxY = Math.max(0, Math.min(310-224, y - d1BoxDragSY));
+    drawDeriv1();
+  });
+  document.addEventListener('touchmove', e => {
+    if (!d1BoxDragging) return;
+    e.preventDefault();
+    const {x,y} = d1GetXY(e.touches[0].clientX, e.touches[0].clientY);
+    d1BoxX = Math.max(0, Math.min(560-162, x - d1BoxDragSX));
+    d1BoxY = Math.max(0, Math.min(310-224, y - d1BoxDragSY));
+    drawDeriv1();
+  }, {passive:false});
+  document.addEventListener('mouseup',  () => { d1BoxDragging = false; d1Dragging = false; dc.style.cursor='default'; });
+  document.addEventListener('touchend', () => { d1BoxDragging = false; d1Dragging = false; });
+};
+</script>
+
+<script>
+/* ── Nav image upload helpers ── */
+function triggerUpload(imgId) {
+  document.getElementById('file-' + imgId).click();
+}
+function loadNavImage(input, imgId, phId) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = document.getElementById(imgId);
+    const ph  = document.getElementById(phId);
+    img.src = e.target.result; 
+    img.style.display = 'block'; 
+    ph.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+</script>
+
+</body>
+</html>
